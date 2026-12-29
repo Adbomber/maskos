@@ -212,7 +212,7 @@
             <button id="btnClearChat" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 transition text-left">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Room
             </button>
-            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.2</div>
+            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.3</div>
           </div>
         </div>
       </header>
@@ -1244,6 +1244,12 @@
           enabled: true
         },
         {
+          id: 'mem-btm-kit-v3',
+          title: 'BTM Video Kit Engine & 12-Step Pipeline',
+          content: 'OFFICIAL PIPELINE (btm-video-kit): Code-rendered rigged 2D HTML5 canvas (v3-base.js + full-ext.js + full-ext-v2.js) via headless Chrome (render-chunk.mjs) + FFmpeg (1280x720, 30fps, H.264, AAC mono 44.1kHz + 854x480 phone copy). NO AI image-to-video and NO paper-cutout style. Rigged thick-limb characters, dark ink outlines, cel shading, rim lights, big expressive eyes w/ white highlight, Bangers bold-caps tilted label boxes, corner time/place tags. SCRIPT FORMAT: one spoken line per line, [VISUAL: ...] notes (not spoken), [pause]/[quiet]/[build], quoted character lines as NAME: "line", canon notes at end separating canon vs dramatized. LIP-SYNC RULE: mouths move ONLY inside NAME: "line" dialogueTracks (never during narration); masked faces express via eye/lens shape. PACING: 2.5-3s shots, ~160 WPM + 0.6s per [pause], mid-crisis 0-10s hook -> Day 1 -> 2-3 viewer choices ("Comment X or Y") -> rising stakes -> teaser; unique color palette per story section; motion in every shot (push(), whipIn(), hitShake(), rot, beat()). AUDIO: Ask Abdiel before spending ElevenLabs credits (Brian nPczCjzI2devNBz1zQrb, eleven_v4, atempo=1.05) or use free TTS for tests; prep_audio.py (RMS envelope + faster-whisper words); make-full-mix.py (73.42/110/87.31/55Hz drone + ambience + word-timestamped SFX). QC: 5x4 contact.jpg sheet. PACKAGING: 5 titles <60 chars, chapters from words JSON, tags, pinned comment with choices, "DAY 1" + short question thumbnail.',
+          enabled: true
+        },
+        {
           id: 'mem-competitors',
           title: 'Competitor & Viral Radar (Dec 2026)',
           content: 'Direct benchmarks: Born in Lore (73.5K subs, 1.2M avg views/vid, 6.9M Ghost in 13 Min, 1.5M Master Chief — 2nd-person POV, 10-13 min evergreen + light trendjacking), Story Arcade, Story of X, and Before the Boss Fight. Audience: 13-34 (62% US). Active heat Dec 2026: Clayface (digital release Dec 8, #1 Fandango at Home), Doctor Doom / Avengers: Doomsday buzz, and Symbiote Spider-Man power-fantasy horror.',
@@ -1331,6 +1337,12 @@
           name: '1 Idea → 4 Pieces',
           tag: 'Multiplier',
           prompt: 'Turn "{TOPIC}" into 4 ready-to-post pieces in one shot: (1) 60s Long-Form Opener (BADGE/VO/VISUAL), (2) 30s YouTube Short/TikTok cut, (3) Community Poll + Pinned Comment, and (4) 3 High-CTR Title & Thumbnail angles.'
+        },
+        {
+          id: 'pb-btm-kit-full',
+          name: 'BTM Kit Episode (Full Spec)',
+          tag: 'v3 Engine',
+          prompt: 'Produce "{TOPIC}" in the exact BTM Video Kit format: (1) Director writes the script one spoken line per line with [VISUAL: ...] notes, [pause]/[quiet]/[build], character dialogue ONLY as NAME: "line", mid-crisis 0-10s hook -> Day 1 -> 2 viewer choices ("Comment ... or ..."), and canon notes at the end; (2) Storyboard outputs the numbered 2.5-3s shot table (shot id, lines, set, characters + mouths closed or LIP-SYNC, camera push/whipIn/hitShake/rot, Bangers label, SFX, section color palette); (3) Checker verifies canon; (4) Packager delivers 5 titles <60 chars, pinned comment with choices, and "DAY 1" + short question thumbnail concept.'
         },
         {
           id: 'pb-symbiote-v3',
@@ -1478,7 +1490,7 @@
           if (!merged.playbooks.some(p => p.id === 'pb-1to4')) {
             merged.playbooks.unshift(JSON.parse(JSON.stringify(DEFAULT_PLAYBOOKS[3])));
           }
-          ['pb-symbiote-v3', 'pb-comp-radar'].forEach(pbId => {
+          ['pb-btm-kit-full', 'pb-symbiote-v3', 'pb-comp-radar'].forEach(pbId => {
             const defPb = DEFAULT_PLAYBOOKS.find(p => p.id === pbId);
             if (defPb && !merged.playbooks.some(p => p.id === pbId)) {
               merged.playbooks.unshift(JSON.parse(JSON.stringify(defPb)));
@@ -1487,6 +1499,10 @@
           if (!merged.memories.some(m => m.id === 'mem-competitors')) {
             const defComp = DEFAULT_MEMORIES.find(m => m.id === 'mem-competitors');
             if (defComp) merged.memories.unshift(JSON.parse(JSON.stringify(defComp)));
+          }
+          if (!merged.memories.some(m => m.id === 'mem-btm-kit-v3')) {
+            const defKit = DEFAULT_MEMORIES.find(m => m.id === 'mem-btm-kit-v3');
+            if (defKit) merged.memories.unshift(JSON.parse(JSON.stringify(defKit)));
           }
           const memStyleIdx = merged.memories.findIndex(m => m.id === 'mem-style');
           const defStyle = DEFAULT_MEMORIES.find(m => m.id === 'mem-style');
