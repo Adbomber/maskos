@@ -3880,6 +3880,16 @@
             if (Array.isArray(parsed.routines)) state.routines = parsed.routines;
             if (!state.rooms.some(r => r.id === state.activeRoomId)) state.activeRoomId = state.rooms[0].id;
             saveState();
+            renderAll();
+            showToast('Studio backup restored ✓');
+          } catch (err) {
+            showToast('Invalid backup JSON file');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
             // Teach Studio: Extract key frames from video or images -> analyze with Vision AI -> save to Shared Memory
       const teachModal = document.getElementById('teachModal');
       let teachFrames = [];
@@ -4116,15 +4126,7 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
         showToast(`Squad learned "${title}" ✓`);
       });
 
-      renderAll();
-            showToast('Studio backup restored ✓');
-          } catch (err) {
-            showToast('Invalid backup JSON file');
-          }
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-      });
+
 
       // Saved Vault CRUD
       document.querySelectorAll('.vault-filter-btn').forEach(btn => {
