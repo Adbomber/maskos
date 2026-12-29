@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MaskOS" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>MaskOS — Multi-Bot AI Studio</title>
+  <meta name="theme-color" content="#000000" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23000000'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='%23FFFFFF' stroke-width='10'/%3E%3Cpath d='M62 84h56M74 110c8 8 24 8 32 0' stroke='%23FFFFFF' stroke-width='9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <title>MaskOS — Multi-Bot Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -18,11 +21,11 @@
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            obsidian: '#0A0C10',
-            surface: '#12151E',
-            elevated: '#1A1F2C',
-            ambermask: '#D4A017',
-            borderdark: '#252B3B'
+            obsidian: '#000000',
+            surface: '#0B0B0D',
+            elevated: '#161619',
+            ambermask: '#FFFFFF',
+            borderdark: '#232327'
           }
         }
       }
@@ -30,20 +33,22 @@
   </script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; margin: 0; background: #0A0C10; color: #EAECEF; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    html, body { height: 100%; margin: 0; background: #000000; color: #F4F4F5; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #2A3142; border-radius: 9999px; }
-    .msg-content pre { background: #0A0C10; border: 1px solid #252B3B; border-radius: 0.5rem; padding: 0.75rem; overflow-x: auto; font-size: 0.78rem; margin: 0.5rem 0; }
-    .msg-content code { background: #1E2433; padding: 0.1rem 0.3rem; border-radius: 0.25rem; font-size: 0.82em; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 9999px; }
+    .msg-content pre { background: #09090B; border: 1px solid #232327; border-radius: 0.75rem; padding: 0.85rem; overflow-x: auto; font-size: 0.78rem; margin: 0.5rem 0; }
+    .msg-content code { background: #1C1C20; padding: 0.1rem 0.35rem; border-radius: 0.35rem; font-size: 0.82em; color: #E4E4E7; }
     .msg-content pre code { background: transparent; padding: 0; }
     @keyframes pulseDot { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
     .dot-1 { animation: pulseDot 1.2s infinite 0s; }
     .dot-2 { animation: pulseDot 1.2s infinite 0.2s; }
     .dot-3 { animation: pulseDot 1.2s infinite 0.4s; }
+    @keyframes micPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); } 50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
+    .mic-recording { animation: micPulse 1.2s infinite; }
   </style>
 </head>
-<body class="h-full flex flex-col bg-obsidian text-gray-100 antialiased selection:bg-ambermask/30 selection:text-amber-200">
+<body class="h-full flex flex-col bg-obsidian text-gray-100 antialiased selection:bg-white/20 selection:text-white">
 
   <!-- Top Header -->
   <header class="shrink-0 h-14 border-b border-borderdark bg-surface/95 backdrop-blur px-3 sm:px-5 flex items-center justify-between gap-2 z-20">
@@ -52,23 +57,34 @@
         <i data-lucide="bot" class="w-4 h-4 text-ambermask"></i>
       </div>
       <div class="min-w-0">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
           <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">MaskOS</h1>
           <span id="headerModeBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ambermask/15 text-ambermask border border-ambermask/30 whitespace-nowrap">Demo Mode</span>
+          <button id="headerRenderPill" type="button" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/40 whitespace-nowrap items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+            <span id="headerRenderPillText">Rendering...</span>
+          </button>
         </div>
-        <p class="text-[11px] text-gray-400 truncate hidden sm:block">All-in-one multi-bot studio for @behindthemaskcomics</p>
+        <p class="text-[11px] text-gray-400 truncate hidden sm:block">Multi-bot studio · Playbooks, Board, Routines, Voice &amp; Cloud Sync</p>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btnQuickRender" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-ambermask text-obsidian hover:bg-amber-400 transition">
+      <button id="btnOpenSearch" type="button" title="Search rooms, memory & vault" class="p-2 rounded-full text-neutral-400 hover:text-white hover:bg-elevated transition">
+        <i data-lucide="search" class="w-4 h-4"></i>
+      </button>
+      <button id="btnHeaderSync" type="button" title="Push backup to GitHub Cloud Sync" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-elevated text-neutral-200 hover:text-white border border-borderdark hover:border-white/30 transition">
+        <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-neutral-300"></i>
+        <span class="hidden sm:inline">Sync</span>
+      </button>
+      <button id="btnQuickRender" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-black hover:bg-neutral-200 transition">
         <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline">Render</span>
       </button>
-      <button id="btnExportChat" type="button" title="Export thread" class="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-elevated border border-transparent hover:border-borderdark transition">
+      <button id="btnExportChat" type="button" title="Export room thread" class="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-elevated border border-transparent hover:border-borderdark transition">
         <i data-lucide="download" class="w-4 h-4"></i>
       </button>
-      <button id="btnClearChat" type="button" title="Clear chat" class="p-2 rounded-lg text-gray-300 hover:text-red-400 hover:bg-elevated border border-transparent hover:border-borderdark transition">
+      <button id="btnClearChat" type="button" title="Clear current room" class="p-2 rounded-lg text-gray-300 hover:text-red-400 hover:bg-elevated border border-transparent hover:border-borderdark transition">
         <i data-lucide="trash-2" class="w-4 h-4"></i>
       </button>
     </div>
@@ -78,7 +94,7 @@
   <div class="flex-1 flex min-h-0 overflow-hidden">
 
     <!-- Desktop Sidebar -->
-    <aside class="hidden md:flex w-60 shrink-0 flex-col border-r border-borderdark bg-surface p-3 gap-1.5">
+    <aside class="hidden md:flex w-64 shrink-0 flex-col border-r border-borderdark bg-surface p-3 gap-1.5 overflow-y-auto">
       <button data-tab="chat" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
         <i data-lucide="messages-square" class="w-4 h-4"></i>
         <span>Group Chat</span>
@@ -93,10 +109,31 @@
         <span>Shared Memory</span>
         <span id="sidebarMemCount" class="ml-auto text-xs px-1.5 py-0.5 rounded-md bg-elevated text-gray-300">3</span>
       </button>
+      <button data-tab="vault" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <i data-lucide="folder-archive" class="w-4 h-4"></i>
+        <span>Saved Vault</span>
+        <span id="sidebarVaultCount" class="ml-auto text-xs px-1.5 py-0.5 rounded-md bg-elevated text-gray-300">2</span>
+      </button>
+      <button data-tab="studio" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <i data-lucide="kanban" class="w-4 h-4"></i>
+        <span>Board &amp; Routines</span>
+        <span id="sidebarEpisodeCount" class="ml-auto text-xs px-1.5 py-0.5 rounded-md bg-elevated text-gray-300">3</span>
+      </button>
       <button data-tab="settings" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
         <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
         <span>API &amp; Render</span>
       </button>
+
+      <!-- Project Rooms in Sidebar -->
+      <div class="mt-3 pt-3 border-t border-borderdark space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Project Rooms</span>
+          <button id="btnAddRoomSidebar" type="button" title="New Room" class="p-1 rounded-md text-gray-400 hover:text-ambermask hover:bg-elevated transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="sidebarRoomsList" class="space-y-1"></div>
+      </div>
 
       <div class="mt-auto pt-3 border-t border-borderdark">
         <div class="rounded-xl bg-obsidian border border-borderdark p-3 space-y-2">
@@ -114,11 +151,35 @@
 
       <!-- VIEW: GROUP CHAT -->
       <section id="view-chat" class="tab-view flex-1 flex flex-col min-h-0">
+        <!-- Mobile Room Bar -->
+        <div class="md:hidden shrink-0 px-3 py-1.5 border-b border-borderdark bg-obsidian flex items-center gap-1.5 overflow-x-auto">
+          <div id="mobileRoomsList" class="flex items-center gap-1.5 shrink-0"></div>
+          <button id="btnAddRoomMobile" type="button" class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-gray-400 hover:text-ambermask bg-surface border border-borderdark">
+            <i data-lucide="plus" class="w-3 h-3"></i> Room
+          </button>
+        </div>
+
         <!-- Quick Controls Bar -->
         <div class="shrink-0 px-3 sm:px-5 py-2 border-b border-borderdark bg-surface/60 flex items-center gap-2 overflow-x-auto">
           <button id="btnToggleRelay" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition">
             <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
             <span id="relayBtnLabel">Auto-Relay: ON</span>
+          </button>
+          <button id="btnToggleApproval" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span id="approvalBtnLabel">Ask First: ON</span>
+          </button>
+          <button id="btnToggleWebSearch" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            <span id="webSearchBtnLabel">Live Web: ON</span>
+          </button>
+          <button id="btnToggleVoiceOut" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            <span id="voiceOutBtnLabel">Voice: OFF</span>
+          </button>
+          <button id="btnOpenPlaybooks" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated text-neutral-200 border border-borderdark hover:border-white/30 hover:text-white transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Playbooks</span>
           </button>
           <div class="h-4 w-px bg-borderdark shrink-0"></div>
           <div id="botTargetChips" class="flex items-center gap-1.5 shrink-0"></div>
@@ -127,7 +188,7 @@
         <!-- Messages List -->
         <div id="chatMessages" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-4"></div>
 
-        <!-- Quick Starter Chips (shown when chat is fresh) -->
+        <!-- Quick Starter Chips -->
         <div id="starterPrompts" class="shrink-0 px-3 sm:px-5 pb-2 flex items-center gap-2 overflow-x-auto">
           <button type="button" data-prompt="Scout & write a 60s opener for Your Life as Doctor Doom" class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-elevated hover:bg-borderdark border border-borderdark text-gray-200 transition">
             ⚡ 60s Doctor Doom opener
@@ -140,16 +201,24 @@
           </button>
         </div>
 
-        <!-- Composer -->
-        <form id="chatForm" class="shrink-0 p-3 sm:px-5 sm:py-3.5 border-t border-borderdark bg-surface/95">
-          <div class="flex items-end gap-2 max-w-4xl mx-auto">
-            <textarea id="chatInput" rows="1" placeholder="Message your bot squad..." class="flex-1 resize-none rounded-2xl bg-elevated border border-borderdark focus:border-ambermask focus:outline-none px-4 py-2.5 text-sm text-white placeholder-gray-400 max-h-32"></textarea>
-            <button id="btnStopRun" type="button" class="hidden shrink-0 h-10 px-3 rounded-2xl bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30 text-xs font-semibold items-center gap-1.5 transition">
+        <!-- Composer with Grok-style Minimalist Pill Bar -->
+        <form id="chatForm" class="shrink-0 px-3 sm:px-5 pb-3 pt-2 bg-obsidian space-y-2">
+          <div id="pendingAttachmentsBar" class="hidden max-w-3xl mx-auto flex items-center gap-2 overflow-x-auto pb-1"></div>
+          <div class="flex items-end gap-1.5 max-w-3xl mx-auto rounded-3xl bg-elevated border border-borderdark focus-within:border-white/30 px-2 py-1.5 transition">
+            <input id="fileAttachInput" type="file" accept="image/*,.txt,.md,.json,.csv" multiple class="hidden" />
+            <button id="btnAttachFile" type="button" title="Attach image, frame, or script" class="shrink-0 h-9 w-9 rounded-full text-neutral-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition">
+              <i data-lucide="paperclip" class="w-4 h-4"></i>
+            </button>
+            <button id="btnVoiceMic" type="button" title="Voice input" class="shrink-0 h-9 w-9 rounded-full text-neutral-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+            <textarea id="chatInput" rows="1" placeholder="Ask your squad anything..." class="flex-1 resize-none bg-transparent focus:outline-none px-2 py-2 text-sm text-white placeholder-neutral-500 max-h-32"></textarea>
+            <button id="btnStopRun" type="button" class="hidden shrink-0 h-9 px-3 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30 text-xs font-semibold items-center gap-1.5 transition">
               <i data-lucide="square" class="w-3.5 h-3.5"></i>
               <span>Stop</span>
             </button>
-            <button id="btnSend" type="submit" class="shrink-0 h-10 w-10 rounded-2xl bg-ambermask text-obsidian hover:bg-amber-400 flex items-center justify-center font-bold transition disabled:opacity-40">
-              <i data-lucide="arrow-up" class="w-5 h-5"></i>
+            <button id="btnSend" type="submit" class="shrink-0 h-9 w-9 rounded-full bg-white text-black hover:bg-neutral-200 flex items-center justify-center font-bold transition disabled:opacity-30">
+              <i data-lucide="arrow-up" class="w-4 h-4"></i>
             </button>
           </div>
         </form>
@@ -161,9 +230,9 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-lg font-bold text-white">Your Bot Squad</h2>
-              <p class="text-xs text-gray-400">Toggle bots on/off for Auto-Relay or create unlimited custom bots.</p>
+              <p class="text-xs text-gray-400">Assign per-bot models (with auto-fallback to <code>openrouter/free</code>) or create custom bots.</p>
             </div>
-            <button id="btnAddBot" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-ambermask text-obsidian hover:bg-amber-400 transition">
+            <button id="btnAddBot" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-ambermask text-obsidian hover:bg-neutral-200 transition">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span>New Bot</span>
             </button>
@@ -177,19 +246,126 @@
         <div class="max-w-3xl mx-auto space-y-4">
           <div>
             <h2 class="text-lg font-bold text-white">Shared Memory Vault</h2>
-            <p class="text-xs text-gray-400">Active rules and facts automatically injected into every bot's brain.</p>
+            <p class="text-xs text-gray-400">Active rules and facts automatically injected into every bot's brain across all rooms.</p>
           </div>
           <form id="memoryForm" class="rounded-2xl bg-surface border border-borderdark p-3.5 space-y-2.5">
             <input id="memTitleInput" type="text" placeholder="Rule or fact title (e.g., Episode 2 Target)" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none" required />
             <textarea id="memContentInput" rows="2" placeholder="Details every bot should remember..." class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none resize-none" required></textarea>
             <div class="flex justify-end">
-              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-ambermask text-obsidian hover:bg-amber-400 transition">
+              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-ambermask text-obsidian hover:bg-neutral-200 transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span>Save to Memory</span>
               </button>
             </div>
           </form>
           <div id="memoryList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: SAVED VAULT -->
+      <section id="view-vault" class="tab-view hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-white">Saved Vault</h2>
+              <p class="text-xs text-gray-400">Store reference links, approved scripts, and frames—synced with GitHub Cloud Sync.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-vault-filter="all" class="vault-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ambermask/15 text-ambermask border border-ambermask/40">All</button>
+              <button type="button" data-vault-filter="link" class="vault-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated text-gray-400 border border-borderdark">Links</button>
+              <button type="button" data-vault-filter="script" class="vault-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated text-gray-400 border border-borderdark">Scripts</button>
+              <button type="button" data-vault-filter="asset" class="vault-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated text-gray-400 border border-borderdark">Images</button>
+            </div>
+          </div>
+
+          <form id="vaultForm" class="rounded-2xl bg-surface border border-borderdark p-3.5 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="vaultTitleInput" type="text" placeholder="Title (e.g., Doctor Doom Reference)" class="sm:col-span-2 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none" required />
+              <select id="vaultTypeInput" class="rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none">
+                <option value="link">Link / URL</option>
+                <option value="script">Script / Note</option>
+                <option value="asset">Image Asset</option>
+              </select>
+            </div>
+            <textarea id="vaultContentInput" rows="2" placeholder="Paste a URL, script snippet, or notes..." class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none resize-none"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <input id="vaultImageInput" type="file" accept="image/*" class="hidden" />
+                <button id="btnVaultPickImg" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-elevated hover:bg-borderdark text-gray-200 border border-borderdark transition">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5 text-ambermask"></i>
+                  <span id="vaultImgLabel">Attach Image (Optional)</span>
+                </button>
+              </div>
+              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Save to Vault</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="vaultList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: BOARD & ROUTINES -->
+      <section id="view-studio" class="tab-view hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-white">Production Board &amp; Routines</h2>
+              <p class="text-xs text-gray-400">Track episodes from hook to upload, and schedule hands-free GitHub Actions routines.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-surface border border-borderdark p-1 gap-1">
+              <button type="button" data-studio-sub="board" class="studio-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Production Board</button>
+              <button type="button" data-studio-sub="routines" class="studio-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Scheduled Routines</button>
+            </div>
+          </div>
+
+          <!-- Subview: Production Board -->
+          <div id="studioSubBoard" class="space-y-4">
+            <form id="episodeForm" class="rounded-2xl bg-surface border border-borderdark p-3.5 flex flex-wrap items-center gap-2">
+              <input id="epTitleInput" type="text" placeholder="New episode (e.g., Your Life as Ghost Rider)" class="flex-1 min-w-[200px] rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none" required />
+              <select id="epChannelInput" class="rounded-xl bg-elevated border border-borderdark px-3 py-2 text-xs font-semibold text-white focus:border-ambermask focus:outline-none">
+                <option value="BTM">Behind the Mask</option>
+                <option value="Ziggy">Ziggy Shorts</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="epStageInput" class="rounded-xl bg-elevated border border-borderdark px-3 py-2 text-xs font-semibold text-white focus:border-ambermask focus:outline-none">
+                <option value="idea">Idea</option>
+                <option value="scripted">Scripted</option>
+                <option value="approved">Approved</option>
+                <option value="rendered">Rendered</option>
+                <option value="posted">Posted</option>
+              </select>
+              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Episode
+              </button>
+            </form>
+            <div id="episodeBoardGrid" class="grid grid-cols-1 md:grid-cols-5 gap-3"></div>
+          </div>
+
+          <!-- Subview: Scheduled Routines -->
+          <div id="studioSubRoutines" class="hidden space-y-4">
+            <form id="routineForm" class="rounded-2xl bg-surface border border-borderdark p-3.5 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="rtNameInput" type="text" placeholder="Routine name (e.g., Morning Viral Scout)" class="sm:col-span-2 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none" required />
+                <select id="rtCronInput" class="rounded-xl bg-elevated border border-borderdark px-3 py-2 text-xs font-semibold text-white focus:border-ambermask focus:outline-none">
+                  <option value="0 14 * * *">Daily 8:00 AM CT</option>
+                  <option value="0 */12 * * *">Every 12 Hours</option>
+                  <option value="0 15 * * 1">Weekly Monday 9 AM</option>
+                  <option value="0 2 * * *">Nightly 8:00 PM CT</option>
+                </select>
+              </div>
+              <input id="rtPromptInput" type="text" placeholder="Prompt or task for your squad (e.g., Find top 3 trending comic villains & pitch 10s stat hooks)" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none" required />
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <input id="rtWorkflowInput" type="text" placeholder="Optional GitHub workflow (e.g., daily_scout.yml)" class="flex-1 min-w-[200px] rounded-xl bg-elevated border border-borderdark px-3 py-1.5 text-xs font-mono text-white placeholder-gray-400 focus:border-ambermask focus:outline-none" />
+                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">
+                  <i data-lucide="clock" class="w-3.5 h-3.5"></i> Add Routine
+                </button>
+              </div>
+            </form>
+            <div id="routinesList" class="space-y-2.5"></div>
+          </div>
         </div>
       </section>
 
@@ -203,7 +379,7 @@
 
           <div class="rounded-2xl bg-surface border border-borderdark p-4 space-y-4">
             <div class="space-y-1.5">
-              <label for="providerSelect" class="block text-xs font-semibold text-gray-300">AI Provider</label>
+              <label for="providerSelect" class="block text-xs font-semibold text-gray-300">Default AI Provider</label>
               <select id="providerSelect" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2.5 text-sm text-white focus:border-ambermask focus:outline-none">
                 <option value="demo">Demo Mode (No API Key Needed)</option>
                 <option value="openrouter">OpenRouter (Free Models Router / :free)</option>
@@ -220,9 +396,9 @@
                 </div>
               </div>
               <div class="space-y-1.5">
-                <label for="orModelInput" class="block text-xs font-semibold text-gray-300">OpenRouter Model ID</label>
+                <label for="orModelInput" class="block text-xs font-semibold text-gray-300">Default OpenRouter Model ID</label>
                 <input id="orModelInput" type="text" value="openrouter/free" placeholder="openrouter/free" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
-                <p class="text-[11px] text-gray-400">Recommended: <code>openrouter/free</code> (auto-routes to live free models with no 429 dead-ends).</p>
+                <p class="text-[11px] text-gray-400">Per-bot models can be overridden in <strong>Bot Roster</strong>. Any 429 error auto-falls back to <code>openrouter/free</code>.</p>
               </div>
             </div>
 
@@ -235,7 +411,7 @@
                 </div>
               </div>
               <div class="space-y-1.5">
-                <label for="geminiModelInput" class="block text-xs font-semibold text-gray-300">Gemini Model</label>
+                <label for="geminiModelInput" class="block text-xs font-semibold text-gray-300">Default Gemini Model</label>
                 <input id="geminiModelInput" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
               </div>
             </div>
@@ -243,7 +419,7 @@
             <div class="pt-2 border-t border-borderdark space-y-3">
               <div class="flex items-center gap-2">
                 <i data-lucide="github" class="w-4 h-4 text-gray-300"></i>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300">GitHub Actions Render Trigger (Optional)</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300">GitHub Actions Render Trigger</h3>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="space-y-1">
@@ -256,7 +432,7 @@
                 </div>
               </div>
               <div class="space-y-1">
-                <label for="ghTokenInput" class="block text-[11px] font-semibold text-gray-400">GitHub Personal Access Token (Actions: write)</label>
+                <label for="ghTokenInput" class="block text-[11px] font-semibold text-gray-400">GitHub Personal Access Token (Actions: Read &amp; Write)</label>
                 <div class="flex gap-2">
                   <input id="ghTokenInput" type="password" placeholder="ghp_... or github_pat_..." class="flex-1 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
                   <button type="button" data-toggle-vis="ghTokenInput" class="px-3 rounded-xl bg-elevated border border-borderdark text-xs text-gray-300 hover:text-white">Show</button>
@@ -264,8 +440,44 @@
               </div>
             </div>
 
+            <div class="pt-2 border-t border-borderdark space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="cloud" class="w-4 h-4 text-ambermask"></i>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300">GitHub Cloud Sync (Cross-Device Backup)</h3>
+                </div>
+                <span id="syncLastTime" class="text-[11px] text-gray-400">Not synced yet</span>
+              </div>
+              <p class="text-[11px] text-gray-400 leading-relaxed">Backs up your rooms, bots, Shared Memory, and Saved Vault to a JSON file in your GitHub repo so Safari never wipes your studio. <strong>API keys and GitHub tokens are never uploaded.</strong></p>
+              <div class="space-y-1">
+                <label for="ghSyncPathInput" class="block text-[11px] font-semibold text-gray-400">Sync File Path in Repo (requires Contents: Read &amp; Write on token)</label>
+                <input id="ghSyncPathInput" type="text" placeholder="maskos_sync.json" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-xs font-mono text-white focus:border-ambermask focus:outline-none" />
+              </div>
+              <div id="syncStatusMsg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnSyncPush" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-500/30 transition">
+                  <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Push Backup to GitHub
+                </button>
+                <button id="btnSyncPull" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-500/20 text-blue-200 border border-blue-500/40 hover:bg-blue-500/30 transition">
+                  <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Pull &amp; Restore from GitHub
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-borderdark space-y-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-ambermask"></i>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300">Render Push Alerts (Discord / Webhook)</h3>
+              </div>
+              <p class="text-[11px] text-gray-400">Optional free Discord webhook URL to ping your phone the second an MP4 render finishes. Stored locally only.</p>
+              <div class="flex gap-2">
+                <input id="webhookUrlInput" type="password" placeholder="https://discord.com/api/webhooks/..." class="flex-1 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-xs text-white focus:border-ambermask focus:outline-none" />
+                <button id="btnTestWebhook" type="button" class="px-3 rounded-xl bg-elevated border border-borderdark text-xs font-semibold text-gray-200 hover:text-ambermask transition">Test</button>
+              </div>
+            </div>
+
             <div class="flex justify-end pt-2">
-              <button id="btnSaveSettings" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-amber-400 transition">Save Settings</button>
+              <button id="btnSaveSettings" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">Save Settings</button>
             </div>
           </div>
         </div>
@@ -288,15 +500,23 @@
       <i data-lucide="brain" class="w-4 h-4"></i>
       <span>Memory</span>
     </button>
+    <button data-tab="vault" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-[11px] font-semibold transition">
+      <i data-lucide="folder-archive" class="w-4 h-4"></i>
+      <span>Vault</span>
+    </button>
+    <button data-tab="studio" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-[11px] font-semibold transition">
+      <i data-lucide="kanban" class="w-4 h-4"></i>
+      <span>Board</span>
+    </button>
     <button data-tab="settings" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-[11px] font-semibold transition">
       <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
       <span>Settings</span>
     </button>
   </nav>
 
-  <!-- Modal: Add / Edit Bot -->
+  <!-- Modal: Add / Edit Bot (with Per-Bot Model Picker) -->
   <div id="botModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl">
+    <div class="w-full max-w-md rounded-2xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="botModalTitle" class="text-base font-bold text-white">Create New Bot</h3>
         <button id="btnCloseBotModal" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-elevated">
@@ -327,37 +547,85 @@
           <input id="botRoleInput" type="text" placeholder="e.g. Viral Shorts & Hook Specialist" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" required />
         </div>
         <div class="space-y-1">
+          <label for="botModelInput" class="block text-xs font-semibold text-gray-300">Model Override (Optional — leave blank for Default)</label>
+          <input id="botModelInput" type="text" placeholder="e.g. openrouter/free or nvidia/nemotron-3-nano-30b-a3b:free" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-xs font-mono text-white focus:border-ambermask focus:outline-none" />
+          <p class="text-[11px] text-gray-400">Auto-falls back to <code>openrouter/free</code> if this model hits a 429 rate limit.</p>
+        </div>
+        <div class="space-y-1">
           <label for="botPromptInput" class="block text-xs font-semibold text-gray-300">System Instructions</label>
           <textarea id="botPromptInput" rows="4" placeholder="Tell this bot exactly what job it owns and how to format its output..." class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none resize-none" required></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button id="btnCancelBotModal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:bg-elevated">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-amber-400">Save Bot</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200">Save Bot</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Render / Export Script Package -->
+  <!-- Modal: Create New Project Room -->
+  <div id="roomModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">New Project Room</h3>
+        <button id="btnCloseRoomModal" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-elevated">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="roomForm" class="space-y-3">
+        <div class="space-y-1">
+          <label for="roomNameInput" class="block text-xs font-semibold text-gray-300">Room Name</label>
+          <input id="roomNameInput" type="text" placeholder="e.g. marvel-shorts" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" required />
+        </div>
+        <div class="space-y-1">
+          <label for="roomDescInput" class="block text-xs font-semibold text-gray-300">What's this room for?</label>
+          <input id="roomDescInput" type="text" placeholder="e.g. Viral Marvel Shorts scripts" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btnCancelRoomModal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:bg-elevated">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200">Create Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Render & Live MP4 Tracker -->
   <div id="renderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl">
+    <div class="w-full max-w-lg rounded-2xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="clapperboard" class="w-4 h-4 text-ambermask"></i>
-          <h3 class="text-base font-bold text-white">Send to Video Renderer</h3>
+          <h3 class="text-base font-bold text-white">Video Renderer &amp; Live Tracker</h3>
         </div>
         <button id="btnCloseRenderModal" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-elevated">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <p class="text-xs text-gray-300">Copy this approved episode package to render directly in chat, or dispatch it straight to your GitHub Actions workflow.</p>
+
+      <!-- Live Render Progress Card -->
+      <div id="renderTrackerCard" class="rounded-xl bg-obsidian border border-borderdark p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Live GitHub Render Status</span>
+          <button id="btnRefreshRun" type="button" class="text-[11px] font-semibold text-ambermask hover:underline inline-flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Check Latest
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-semibold">
+          <div id="stepQueued" class="py-1.5 rounded-lg bg-elevated text-gray-400 border border-borderdark">1. Queued</div>
+          <div id="stepRunning" class="py-1.5 rounded-lg bg-elevated text-gray-400 border border-borderdark">2. Rendering</div>
+          <div id="stepDone" class="py-1.5 rounded-lg bg-elevated text-gray-400 border border-borderdark">3. MP4 Ready</div>
+        </div>
+        <div id="trackerMeta" class="text-xs text-gray-400">No active render checked yet. Tap <strong>Trigger GitHub Actions</strong> or <strong>Check Latest</strong>.</div>
+        <div id="trackerDownloadWrap" class="hidden pt-1"></div>
+      </div>
+
       <div class="space-y-1">
         <label for="renderTitleInput" class="block text-[11px] font-semibold text-gray-400">Episode Title (workflow input: title)</label>
         <input id="renderTitleInput" type="text" placeholder="Your Life as Doctor Doom" class="w-full rounded-xl bg-obsidian border border-borderdark px-3 py-2 text-xs text-white focus:border-ambermask focus:outline-none" />
       </div>
       <div class="space-y-1">
         <label for="renderPayloadText" class="block text-[11px] font-semibold text-gray-400">Scene Script (workflow input: script)</label>
-        <textarea id="renderPayloadText" rows="7" class="w-full rounded-xl bg-obsidian border border-borderdark p-3 text-xs font-mono text-gray-200 focus:border-ambermask focus:outline-none"></textarea>
+        <textarea id="renderPayloadText" rows="6" class="w-full rounded-xl bg-obsidian border border-borderdark p-3 text-xs font-mono text-gray-200 focus:border-ambermask focus:outline-none"></textarea>
       </div>
       <div id="renderStatusMsg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
       <div class="flex flex-wrap justify-end gap-2">
@@ -365,11 +633,92 @@
           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
           <span>Copy Package</span>
         </button>
-        <button id="btnDispatchGitHub" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-amber-400 transition">
+        <button id="btnDispatchGitHub" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">
           <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
           <span>Trigger GitHub Actions</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: One-Tap Creator Playbooks -->
+  <div id="playbookModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-purple-300"></i>
+          <h3 class="text-base font-bold text-white">One-Tap Creator Playbooks</h3>
+        </div>
+        <button id="btnClosePlaybookModal" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-elevated">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-1">
+        <label for="playbookTopicInput" class="block text-[11px] font-semibold text-gray-400">Character or Topic (optional — fills {TOPIC} in any playbook)</label>
+        <input id="playbookTopicInput" type="text" placeholder="e.g., Ghost Rider, Doctor Doom, Ziggy Aquarium..." class="w-full rounded-xl bg-obsidian border border-borderdark px-3 py-2 text-xs text-white focus:border-ambermask focus:outline-none" />
+      </div>
+      <div id="playbooksList" class="space-y-2"></div>
+      <form id="playbookForm" class="pt-3 border-t border-borderdark space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Save Custom Playbook</div>
+        <input id="pbNameInput" type="text" placeholder="Playbook title (e.g., 30s Villain Hook)" class="w-full rounded-xl bg-obsidian border border-borderdark px-3 py-2 text-xs text-white focus:border-ambermask focus:outline-none" required />
+        <textarea id="pbPromptInput" rows="2" placeholder="Prompt template (use {TOPIC} where your subject goes)..." class="w-full rounded-xl bg-obsidian border border-borderdark px-3 py-2 text-xs text-white focus:border-ambermask focus:outline-none resize-none" required></textarea>
+        <div class="flex justify-end">
+          <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200">Save Playbook</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: One-Tap YouTube Publish Kit -->
+  <div id="publishModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="youtube" class="w-4 h-4 text-white"></i>
+          <h3 class="text-base font-bold text-white">YouTube Publish Kit</h3>
+        </div>
+        <button id="btnClosePublishModal" type="button" class="p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-elevated">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <label for="pubTitleInput" class="text-[11px] font-semibold text-neutral-400">Mobile-Safe Title</label>
+          <span id="pubTitleCounter" class="text-[11px] font-mono text-emerald-400">0 / 60 chars</span>
+        </div>
+        <input id="pubTitleInput" type="text" class="w-full rounded-xl bg-obsidian border border-borderdark px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none" />
+      </div>
+      <div class="space-y-1">
+        <label for="pubDescInput" class="block text-[11px] font-semibold text-neutral-400">SEO Description &amp; 0:00 Chapters</label>
+        <textarea id="pubDescInput" rows="5" class="w-full rounded-xl bg-obsidian border border-borderdark p-3 text-xs text-neutral-200 focus:border-white/40 focus:outline-none"></textarea>
+      </div>
+      <div class="space-y-1">
+        <label for="pubPinnedInput" class="block text-[11px] font-semibold text-neutral-400">Pinned Comment Hook</label>
+        <input id="pubPinnedInput" type="text" class="w-full rounded-xl bg-obsidian border border-borderdark px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none" />
+      </div>
+      <div class="space-y-1">
+        <label for="pubTagsInput" class="block text-[11px] font-semibold text-neutral-400">Tags / Hashtags</label>
+        <input id="pubTagsInput" type="text" class="w-full rounded-xl bg-obsidian border border-borderdark px-3 py-2 text-xs font-mono text-neutral-300 focus:border-white/40 focus:outline-none" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnCopyPublishAll" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white text-black hover:bg-neutral-200 transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Full Publish Kit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Global Studio Search -->
+  <div id="searchModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 pt-16">
+    <div class="w-full max-w-lg rounded-3xl bg-surface border border-borderdark p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center gap-2 border-b border-borderdark pb-2.5">
+        <i data-lucide="search" class="w-4 h-4 text-neutral-400"></i>
+        <input id="globalSearchInput" type="text" placeholder="Search rooms, scripts, memories, vault, or episodes..." class="flex-1 bg-transparent text-sm text-white placeholder-neutral-500 focus:outline-none" />
+        <button id="btnCloseSearchModal" type="button" class="p-1 rounded-full text-neutral-400 hover:text-white hover:bg-elevated">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="globalSearchResults" class="max-h-72 overflow-y-auto space-y-1.5 text-xs text-neutral-400">Type to search across your entire studio...</div>
     </div>
   </div>
 
@@ -380,7 +729,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'maskos_studio_v1';
+      const STORAGE_KEY = 'maskos_studio_v4';
 
       const COLOR_STYLES = {
         blue:    { badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',    dot: 'bg-blue-400',    ring: 'border-blue-500/40' },
@@ -397,6 +746,7 @@
           name: 'Scout',
           role: 'Viral Topic & Lore Researcher',
           color: 'blue',
+          model: '',
           active: true,
           systemPrompt: 'You are Scout, the Viral Topic & Comic Lore Researcher for @behindthemaskcomics. Give concise, high-impact briefs: (1) why the character is trending, (2) 1 shocking countable stat for a 10-second hook, and (3) 5 chronological beats (Day 1 -> Peak Power -> The Catch). Keep responses punchy and structured so Director can script immediately.'
         },
@@ -405,6 +755,7 @@
           name: 'Director',
           role: '2D Noir Script & Scene Director',
           color: 'amber',
+          model: '',
           active: true,
           systemPrompt: 'You are Director, the Script & Scene Director for @behindthemaskcomics. Turn Scout\'s brief into a fast-paced 60-second second-person ("You...") script for bold-outline 2D cartoon animation. Format 5-6 numbered scenes with BADGE (top-left time/place), VO (short punchy lines), VISUAL (pose/rim-light/speedlines), BANNER (1-3 word comic callout), and SFX.'
         },
@@ -413,6 +764,7 @@
           name: 'Checker',
           role: 'Comic Lore & Accuracy Auditor',
           color: 'emerald',
+          model: '',
           active: true,
           systemPrompt: 'You are Checker, the Comic Lore & Fact Auditor. Audit Director\'s script for canon accuracy (issues, dates, character origins) and copyright-safe phrasing. Keep it brief: list verified lore points, flag any fix needed, and end with STATUS: APPROVED or STATUS: NEEDS FIX.'
         },
@@ -421,6 +773,7 @@
           name: 'Packager',
           role: 'CTR Titles, HUD & Verdict Lead',
           color: 'purple',
+          model: '',
           active: true,
           systemPrompt: 'You are Packager, the YouTube Packaging & Retention Lead for @behindthemaskcomics. Based on the approved script, deliver: (1) 3 high-CTR "Your Life as..." titles, (2) the bottom-left live HUD meter concept tied to the hook stat, and (3) the final CASE FILE verdict stamp.'
         }
@@ -447,12 +800,130 @@
         }
       ];
 
+      function makeWelcomeMsg(roomName, desc) {
+        return {
+          id: 'welcome-' + roomName,
+          senderType: 'system',
+          senderName: 'MaskOS',
+          text: `Welcome to **#${roomName}**${desc ? ' — ' + desc : ''}. Your 4-bot squad (**Scout → Director → Checker → Packager**) is ready with **Live Web Search**, **Image/File Uploads**, **Saved Vault**, **Ask First** approvals, and **GitHub Cloud Sync**.`,
+          timestamp: 'Just now'
+        };
+      }
+
+      const DEFAULT_ROOMS = [
+        {
+          id: 'room-btm',
+          name: 'behind-the-mask',
+          description: '@behindthemaskcomics episodes & scripts',
+          messages: [makeWelcomeMsg('behind-the-mask', '@behindthemaskcomics episodes & scripts')]
+        },
+        {
+          id: 'room-ziggy',
+          name: 'ziggy-shorts',
+          description: 'Ziggy Penguin 9:16 Shorts ideas & scripts',
+          messages: [makeWelcomeMsg('ziggy-shorts', 'Ziggy Penguin 9:16 Shorts ideas & scripts')]
+        },
+        {
+          id: 'room-general',
+          name: 'general',
+          description: 'Everyday research & brainstorms',
+          messages: [makeWelcomeMsg('general', 'Everyday research & brainstorms')]
+        }
+      ];
+
+      const DEFAULT_VAULT = [
+        {
+          id: 'v-channel',
+          type: 'link',
+          title: 'Behind the Mask (@behindthemaskcomics)',
+          content: 'https://www.youtube.com/@behindthemaskcomics',
+          imageData: '',
+          createdAt: 'Starter'
+        },
+        {
+          id: 'v-formula',
+          type: 'script',
+          title: '10s Viral Hook Checklist',
+          content: '1) Second-person "You..." stakes\n2) One countable stat in first 10 seconds\n3) Bold top-left DAY 1 badge + bottom-left live HUD meter\n4) End with CASE FILE verdict stamp',
+          imageData: '',
+          createdAt: 'Starter'
+        }
+      ];
+
+      const DEFAULT_PLAYBOOKS = [
+        {
+          id: 'pb-btm-60',
+          name: '60s BTM Comic Opener',
+          tag: 'Behind the Mask',
+          prompt: 'Scout & write a 60-second "Your Life as {TOPIC}" opener with a 10s countable stat hook, DAY 1 top-left badge, bold-outline noir visuals, lore audit, and 3 CTR titles + bottom-left HUD.'
+        },
+        {
+          id: 'pb-ziggy',
+          name: 'Ziggy 9:16 Short',
+          tag: 'Ziggy Shorts',
+          prompt: 'Write a punchy 45-second vertical 9:16 Ziggy Penguin Short about {TOPIC} with comedic visual beats, tight 2-3s cuts, and a surprise twist ending.'
+        },
+        {
+          id: 'pb-ctr',
+          name: 'Title + Thumbnail CTR Audit',
+          tag: 'Packaging',
+          prompt: 'Audit and pitch 5 viral "Your Life as {TOPIC}" title + 3-word thumbnail concepts optimized for 10%+ CTR with high curiosity gap.'
+        },
+        {
+          id: 'pb-outlier',
+          name: 'Viral Outlier Breakdown',
+          tag: 'Research',
+          prompt: 'Research why {TOPIC} is blowing up right now, extract the #1 psychological hook, and map 5 chronological story beats for a 16:9 comic documentary.'
+        }
+      ];
+
+      const DEFAULT_EPISODES = [
+        { id: 'ep-doom', title: 'Your Life as Doctor Doom', channel: 'BTM', stage: 'scripted' },
+        { id: 'ep-clayface', title: 'Your Life as Clayface', channel: 'BTM', stage: 'idea' },
+        { id: 'ep-ziggy-2', title: 'Ziggy Ep 2: Aquarium Escape', channel: 'Ziggy', stage: 'idea' }
+      ];
+
+      const DEFAULT_ROUTINES = [
+        {
+          id: 'rt-daily-scout',
+          name: 'Daily 8 AM Viral Comic Scout',
+          cron: '0 14 * * *',
+          cronLabel: 'Daily 8:00 AM CT',
+          workflow: 'daily_scout.yml',
+          prompt: 'Find the top 3 trending comic book villains or heroes this week and pitch a 10-second countable stat hook for each.',
+          enabled: true,
+          lastRun: ''
+        },
+        {
+          id: 'rt-ziggy-weekly',
+          name: 'Weekly Ziggy Shorts Batch',
+          cron: '0 15 * * 1',
+          cronLabel: 'Weekly Monday 9 AM',
+          workflow: '',
+          prompt: 'Pitch 3 chaotic Ziggy Penguin 9:16 Short concepts with fast visual gags and a cliffhanger ending.',
+          enabled: true,
+          lastRun: ''
+        }
+      ];
+
       const DEFAULT_STATE = {
         tab: 'chat',
+        studioSubTab: 'board',
+        activeRoomId: 'room-btm',
         autoRelay: true,
+        approvalGate: true,
+        webSearch: true,
+        voiceOut: false,
         targetBotId: 'all',
+        vaultFilter: 'all',
+        lastSyncedAt: '',
+        rooms: DEFAULT_ROOMS,
         bots: DEFAULT_BOTS,
         memories: DEFAULT_MEMORIES,
+        vault: DEFAULT_VAULT,
+        playbooks: DEFAULT_PLAYBOOKS,
+        episodes: DEFAULT_EPISODES,
+        routines: DEFAULT_ROUTINES,
         settings: {
           provider: 'demo',
           openrouterKey: '',
@@ -461,33 +932,45 @@
           geminiModel: 'gemini-2.5-flash',
           ghRepo: 'Adbomber/btm-bot',
           ghWorkflow: 'render_full.yml',
-          ghToken: ''
-        },
-        messages: [
-          {
-            id: 'welcome-1',
-            senderType: 'system',
-            senderName: 'MaskOS',
-            text: 'Your 4-bot squad (**Scout → Director → Checker → Packager**) is ready in one app. Tap a quick prompt below to test an Auto-Relay handoff right now, or open **API & Render** to plug in your free OpenRouter or Google AI Studio key.',
-            timestamp: 'Just now'
-          }
-        ]
+          ghToken: '',
+          ghSyncPath: 'maskos_sync.json',
+          webhookUrl: ''
+        }
       };
 
       let state = loadState();
       let isRunning = false;
       let abortController = null;
+      let pollIntervalId = null;
+      let recognition = null;
+      let isRecording = false;
+      let pendingAttachments = [];
+      let pendingVaultImage = '';
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('maskos_studio_v3') || localStorage.getItem('maskos_studio_v2') || localStorage.getItem('maskos_studio_v1');
           if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
           const parsed = JSON.parse(raw);
-          return {
+          const merged = {
             ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
             ...parsed,
             settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
           };
+          if (!Array.isArray(merged.rooms) || !merged.rooms.length) {
+            merged.rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
+            if (Array.isArray(parsed.messages) && parsed.messages.length) {
+              merged.rooms[0].messages = parsed.messages;
+            }
+          }
+          if (!merged.rooms.find(r => r.id === merged.activeRoomId)) {
+            merged.activeRoomId = merged.rooms[0].id;
+          }
+          if (!Array.isArray(merged.vault)) merged.vault = JSON.parse(JSON.stringify(DEFAULT_VAULT));
+          if (!Array.isArray(merged.playbooks)) merged.playbooks = JSON.parse(JSON.stringify(DEFAULT_PLAYBOOKS));
+          if (!Array.isArray(merged.episodes)) merged.episodes = JSON.parse(JSON.stringify(DEFAULT_EPISODES));
+          if (!Array.isArray(merged.routines)) merged.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
+          return merged;
         } catch (e) {
           return JSON.parse(JSON.stringify(DEFAULT_STATE));
         }
@@ -497,8 +980,12 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          // Storage blocked in sandbox; in-memory state still works cleanly.
+          // Storage blocked in preview; in-memory state works normally.
         }
+      }
+
+      function getCurrentRoom() {
+        return state.rooms.find(r => r.id === state.activeRoomId) || state.rooms[0];
       }
 
       function showToast(msg) {
@@ -507,7 +994,7 @@
         inner.textContent = msg;
         toast.classList.remove('opacity-0');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+        showToast._t = setTimeout(() => toast.classList.add('opacity-0'), 2400);
       }
 
       function copyText(text) {
@@ -547,8 +1034,7 @@
       }
 
       function getNowTime() {
-        const d = new Date();
-        return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       }
 
       function renderHeader() {
@@ -564,6 +1050,28 @@
           badge.textContent = 'Demo Mode';
           badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ambermask/15 text-ambermask border border-ambermask/30 whitespace-nowrap';
         }
+      }
+
+      function renderRooms() {
+        const sideWrap = document.getElementById('sidebarRoomsList');
+        const mobWrap = document.getElementById('mobileRoomsList');
+
+        sideWrap.innerHTML = state.rooms.map(r => {
+          const isAct = r.id === state.activeRoomId;
+          return `
+            <div class="group flex items-center gap-1">
+              <button type="button" data-select-room="${escapeHtml(r.id)}" class="flex-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold truncate transition ${isAct ? 'bg-elevated text-ambermask border border-ambermask/30' : 'text-gray-400 hover:text-white hover:bg-elevated/60 border border-transparent'}">
+                <span class="opacity-60">#</span>
+                <span class="truncate">${escapeHtml(r.name)}</span>
+              </button>
+              ${state.rooms.length > 1 ? `<button type="button" data-delete-room="${escapeHtml(r.id)}" title="Delete room" class="opacity-0 group-hover:opacity-100 p-1 rounded text-gray-500 hover:text-red-400 transition"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
+            </div>`;
+        }).join('');
+
+        mobWrap.innerHTML = state.rooms.map(r => {
+          const isAct = r.id === state.activeRoomId;
+          return `<button type="button" data-select-room="${escapeHtml(r.id)}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${isAct ? 'bg-ambermask/15 text-ambermask border-ambermask/40' : 'bg-surface text-gray-400 border-borderdark'}">#${escapeHtml(r.name)}</button>`;
+        }).join('');
       }
 
       function renderNav() {
@@ -585,6 +1093,8 @@
 
         document.getElementById('sidebarBotCount').textContent = state.bots.length;
         document.getElementById('sidebarMemCount').textContent = state.memories.filter(m => m.enabled).length;
+        document.getElementById('sidebarVaultCount').textContent = state.vault.length;
+        document.getElementById('sidebarEpisodeCount').textContent = state.episodes.length;
         document.getElementById('sidebarRelayState').textContent = state.autoRelay ? 'AUTO-RELAY' : 'DIRECT';
         document.getElementById('sidebarRelayState').className = 'text-[10px] font-bold ' + (state.autoRelay ? 'text-emerald-400' : 'text-gray-400');
 
@@ -593,16 +1103,32 @@
           const st = COLOR_STYLES[b.color] || COLOR_STYLES.blue;
           return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${st.badge}">${escapeHtml(b.name)}</span>`;
         }).join('') || '<span class="text-[11px] text-gray-500">No active bots</span>';
+
+        renderRooms();
       }
 
       function renderChatControls() {
         const relayBtn = document.getElementById('btnToggleRelay');
         const relayLabel = document.getElementById('relayBtnLabel');
         relayLabel.textContent = state.autoRelay ? 'Auto-Relay: ON' : 'Auto-Relay: OFF';
-        relayBtn.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition ' +
-          (state.autoRelay
-            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-            : 'bg-elevated text-gray-300 border-borderdark hover:text-white');
+        const pillOn = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition bg-white/10 text-white border-white/25';
+        const pillOff = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition bg-transparent text-neutral-500 border-borderdark hover:text-neutral-200';
+        relayBtn.className = state.autoRelay ? pillOn : pillOff;
+
+        const appBtn = document.getElementById('btnToggleApproval');
+        const appLabel = document.getElementById('approvalBtnLabel');
+        appLabel.textContent = state.approvalGate ? 'Ask First: ON' : 'Ask First: OFF';
+        appBtn.className = state.approvalGate ? pillOn : pillOff;
+
+        const webBtn = document.getElementById('btnToggleWebSearch');
+        const webLabel = document.getElementById('webSearchBtnLabel');
+        webLabel.textContent = state.webSearch ? 'Live Web: ON' : 'Live Web: OFF';
+        webBtn.className = state.webSearch ? pillOn : pillOff;
+
+        const voBtn = document.getElementById('btnToggleVoiceOut');
+        const voLabel = document.getElementById('voiceOutBtnLabel');
+        voLabel.textContent = state.voiceOut ? 'Voice: ON' : 'Voice: OFF';
+        voBtn.className = state.voiceOut ? pillOn : pillOff;
 
         const chipsWrap = document.getElementById('botTargetChips');
         const allChipClass = state.targetBotId === 'all'
@@ -622,30 +1148,65 @@
       }
 
       function renderMessages() {
+        const room = getCurrentRoom();
         const wrap = document.getElementById('chatMessages');
         const starters = document.getElementById('starterPrompts');
-        if (state.messages.length > 2) {
-          starters.classList.add('hidden');
-        } else {
-          starters.classList.remove('hidden');
-        }
+        starters.classList.toggle('hidden', room.messages.length > 2);
 
-        wrap.innerHTML = state.messages.map(m => {
+        wrap.innerHTML = room.messages.map(m => {
           if (m.senderType === 'system') {
             return `
               <div class="max-w-3xl mx-auto rounded-2xl bg-surface border border-borderdark p-3.5 text-xs sm:text-sm text-gray-300 leading-relaxed">
                 <div class="flex items-center gap-2 mb-1">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-ambermask">MaskOS</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-ambermask">MaskOS · #${escapeHtml(room.name)}</span>
                   <span class="text-[10px] text-gray-500">${escapeHtml(m.timestamp || '')}</span>
                 </div>
                 <div class="msg-content">${formatMarkdown(m.text)}</div>
               </div>`;
           }
 
+          if (m.senderType === 'approval') {
+            if (m.resolved) {
+              return `
+                <div class="max-w-3xl mx-auto rounded-xl bg-surface/60 border border-borderdark px-3.5 py-2 text-xs text-gray-400 flex items-center justify-between">
+                  <span>Approval Gate: <strong class="text-gray-200">${escapeHtml(m.resolvedText || 'Resolved')}</strong></span>
+                  <span class="text-[10px]">${escapeHtml(m.timestamp || '')}</span>
+                </div>`;
+            }
+            return `
+              <div class="max-w-3xl mx-auto rounded-2xl bg-ambermask/10 border border-ambermask/40 p-4 space-y-3 shadow">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-ambermask"></i>
+                  <span class="text-xs font-bold uppercase tracking-wider text-ambermask">Approval Required Before Render</span>
+                </div>
+                <p class="text-xs sm:text-sm text-gray-200">Your squad finished this package. Approve to send straight to the video renderer, or tell <strong>Director</strong> what to revise.</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" data-approve-render="${escapeHtml(m.id)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Approve &amp; Render
+                  </button>
+                  <button type="button" data-show-revise="${escapeHtml(m.id)}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-borderdark text-white border border-borderdark transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Ask for Revision
+                  </button>
+                  <button type="button" data-dismiss-approval="${escapeHtml(m.id)}" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-white transition">Dismiss</button>
+                </div>
+                <div id="revise-box-${escapeHtml(m.id)}" class="hidden pt-1 flex gap-2">
+                  <input id="revise-input-${escapeHtml(m.id)}" type="text" placeholder="e.g. Make the 10s hook darker and add a cliffhanger..." class="flex-1 rounded-xl bg-obsidian border border-borderdark px-3 py-2 text-xs text-white focus:border-ambermask focus:outline-none" />
+                  <button type="button" data-submit-revise="${escapeHtml(m.id)}" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200">Revise</button>
+                </div>
+              </div>`;
+          }
+
           if (m.senderType === 'user') {
+            const attHtml = Array.isArray(m.attachments) && m.attachments.length
+              ? `<div class="flex flex-wrap gap-1.5 mb-2">${m.attachments.map(a => a.kind === 'image'
+                  ? `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="h-20 w-auto max-w-full rounded-lg border border-obsidian/20 object-cover" />`
+                  : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-obsidian/15 text-obsidian text-[11px] font-semibold">📄 ${escapeHtml(a.name)}</span>`
+                ).join('')}</div>`
+              : '';
             return `
               <div class="max-w-3xl mx-auto flex justify-end">
                 <div class="max-w-[85%] rounded-2xl rounded-br-md bg-ambermask text-obsidian px-4 py-2.5 text-sm font-medium shadow">
+                  ${attHtml}
                   <div class="whitespace-pre-wrap">${escapeHtml(m.text)}</div>
                   <div class="text-[10px] text-obsidian/65 mt-1 text-right">${escapeHtml(m.timestamp || '')}</div>
                 </div>
@@ -654,33 +1215,49 @@
 
           const st = COLOR_STYLES[m.color] || COLOR_STYLES.blue;
           const isTyping = m.typing === true;
+          const pacingBadge = (!isTyping && (m.botId === 'director' || /Scene\s*1|VO:/i.test(m.text || '')))
+            ? computePacingBadge(m.text || '')
+            : '';
           return `
-            <div class="max-w-3xl mx-auto flex items-start gap-2.5">
-              <div class="w-8 h-8 rounded-xl border ${st.badge} flex items-center justify-center shrink-0 font-bold text-xs">
+            <div class="max-w-3xl mx-auto flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-elevated border border-borderdark flex items-center justify-center shrink-0 font-semibold text-xs text-white relative">
                 ${escapeHtml((m.senderName || 'B').slice(0, 2).toUpperCase())}
+                <span class="w-2 h-2 rounded-full ${st.dot} absolute -bottom-0.5 -right-0.5 ring-2 ring-obsidian"></span>
               </div>
-              <div class="flex-1 min-w-0 rounded-2xl rounded-tl-md bg-surface border ${st.ring} p-3.5 shadow-sm">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-xs font-bold text-white truncate">${escapeHtml(m.senderName)}</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded-md border ${st.badge} truncate">${escapeHtml(m.senderRole || 'Agent')}</span>
+              <div class="flex-1 min-w-0 rounded-2xl bg-surface border border-borderdark p-4">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                    <span class="text-xs font-semibold text-white truncate">${escapeHtml(m.senderName)}</span>
+                    <span class="text-[11px] text-neutral-500 truncate">${escapeHtml(m.senderRole || 'Agent')}</span>
+                    ${m.modelUsed ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-obsidian text-neutral-400 border border-borderdark font-mono truncate">${escapeHtml(m.modelUsed)}</span>` : ''}
+                    ${pacingBadge}
                   </div>
-                  <span class="text-[10px] text-gray-500 shrink-0">${escapeHtml(m.timestamp || '')}</span>
+                  <span class="text-[10px] text-neutral-500 shrink-0">${escapeHtml(m.timestamp || '')}</span>
                 </div>
                 ${isTyping
                   ? `<div class="flex items-center gap-1.5 py-1.5">
                        <span class="w-2 h-2 rounded-full bg-gray-400 dot-1"></span>
                        <span class="w-2 h-2 rounded-full bg-gray-400 dot-2"></span>
                        <span class="w-2 h-2 rounded-full bg-gray-400 dot-3"></span>
-                       <span class="text-xs text-gray-400 ml-1">Thinking &amp; reading squad thread...</span>
+                       <span class="text-xs text-gray-400 ml-1">Thinking &amp; reading #${escapeHtml(room.name)}...</span>
                      </div>`
                   : `<div class="msg-content text-sm text-gray-200 leading-relaxed break-words">${formatMarkdown(m.text)}</div>
+                     ${Array.isArray(m.sources) && m.sources.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${m.sources.map(s => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/20 truncate max-w-[220px]">🌐 ${escapeHtml(s.title || s.url)}</a>`).join('')}</div>` : ''}
                      <div class="mt-2.5 pt-2 border-t border-borderdark/70 flex items-center gap-2 flex-wrap">
                        <button type="button" data-copy-msg="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-gray-400 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
                          <i data-lucide="copy" class="w-3 h-3"></i> Copy
                        </button>
                        <button type="button" data-save-mem="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-gray-400 hover:text-ambermask inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
                          <i data-lucide="bookmark-plus" class="w-3 h-3"></i> Save to Memory
+                       </button>
+                       <button type="button" data-save-vault="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-gray-400 hover:text-cyan-300 inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
+                         <i data-lucide="folder-plus" class="w-3 h-3"></i> Save to Vault
+                       </button>
+                       <button type="button" data-speak-msg="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-neutral-400 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
+                         <i data-lucide="volume-2" class="w-3 h-3"></i> Read Aloud
+                       </button>
+                       <button type="button" data-publish-msg="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-neutral-400 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
+                         <i data-lucide="youtube" class="w-3 h-3"></i> Publish Kit
                        </button>
                      </div>`
                 }
@@ -696,6 +1273,7 @@
         const list = document.getElementById('botCardsList');
         list.innerHTML = state.bots.map(b => {
           const st = COLOR_STYLES[b.color] || COLOR_STYLES.blue;
+          const modelBadge = b.model && b.model.trim() ? b.model.trim() : 'Default model';
           return `
             <div class="rounded-2xl bg-surface border border-borderdark p-4 flex flex-col gap-3">
               <div class="flex items-start justify-between gap-2">
@@ -711,6 +1289,9 @@
                 <button type="button" data-toggle-bot="${escapeHtml(b.id)}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${b.active ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-elevated text-gray-400 border-borderdark'}">
                   ${b.active ? 'Active' : 'Paused'}
                 </button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-obsidian border border-borderdark text-gray-300 truncate">${escapeHtml(modelBadge)}</span>
               </div>
               <p class="text-xs text-gray-300 line-clamp-3 leading-relaxed">${escapeHtml(b.systemPrompt)}</p>
               <div class="mt-auto pt-2 border-t border-borderdark flex items-center justify-end gap-2">
@@ -730,9 +1311,7 @@
         list.innerHTML = state.memories.map(m => `
           <div class="rounded-2xl bg-surface border border-borderdark p-3.5 flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <h3 class="text-sm font-bold ${m.enabled ? 'text-white' : 'text-gray-500 line-through'} truncate">${escapeHtml(m.title)}</h3>
-              </div>
+              <h3 class="text-sm font-bold ${m.enabled ? 'text-white' : 'text-gray-500 line-through'} truncate">${escapeHtml(m.title)}</h3>
               <p class="text-xs text-gray-300 mt-1 leading-relaxed">${escapeHtml(m.content)}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -742,6 +1321,289 @@
               <button type="button" data-delete-mem="${escapeHtml(m.id)}" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-elevated">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
+            </div>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderVault() {
+        const list = document.getElementById('vaultList');
+        const filter = state.vaultFilter || 'all';
+        document.querySelectorAll('.vault-filter-btn').forEach(btn => {
+          const act = btn.dataset.vaultFilter === filter;
+          btn.className = 'vault-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ' +
+            (act ? 'bg-ambermask/15 text-ambermask border-ambermask/40' : 'bg-elevated text-gray-400 border-borderdark hover:text-white');
+        });
+        const items = filter === 'all' ? state.vault : state.vault.filter(v => v.type === filter);
+        if (!items.length) {
+          list.innerHTML = '<div class="sm:col-span-2 rounded-2xl bg-surface border border-borderdark p-6 text-center text-xs text-gray-400">No items in this Vault filter yet. Save links, scripts, or reference frames above.</div>';
+          return;
+        }
+        list.innerHTML = items.map(v => {
+          const isLink = v.type === 'link' && /^https?:\/\//i.test((v.content || '').trim());
+          const badgeCls = v.type === 'link'
+            ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+            : v.type === 'asset'
+              ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+              : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+          return `
+            <div class="rounded-2xl bg-surface border border-borderdark p-3.5 flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border mb-1 ${badgeCls}">${escapeHtml(v.type)}</span>
+                  <h3 class="text-sm font-bold text-white truncate">${escapeHtml(v.title)}</h3>
+                </div>
+                <button type="button" data-delete-vault="${escapeHtml(v.id)}" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-elevated shrink-0">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              ${v.imageData ? `<img src="${v.imageData}" alt="${escapeHtml(v.title)}" class="w-full h-32 object-cover rounded-xl border border-borderdark" />` : ''}
+              ${v.content ? `<p class="text-xs text-gray-300 whitespace-pre-wrap line-clamp-4 break-words">${escapeHtml(v.content)}</p>` : ''}
+              <div class="mt-auto pt-2 border-t border-borderdark flex items-center gap-2 flex-wrap">
+                ${isLink ? `<a href="${escapeHtml(v.content.trim())}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-cyan-300 hover:underline px-2 py-1 rounded-lg bg-cyan-500/10">Open Link →</a>` : ''}
+                <button type="button" data-send-vault="${escapeHtml(v.id)}" class="text-[11px] font-semibold text-ambermask hover:bg-elevated px-2 py-1 rounded-lg">Use in Chat</button>
+                <button type="button" data-copy-vault="${escapeHtml(v.id)}" class="text-[11px] font-semibold text-gray-400 hover:text-white hover:bg-elevated px-2 py-1 rounded-lg">Copy</button>
+              </div>
+            </div>`;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderPendingAttachments() {
+        const bar = document.getElementById('pendingAttachmentsBar');
+        if (!pendingAttachments.length) {
+          bar.classList.add('hidden');
+          bar.innerHTML = '';
+          return;
+        }
+        bar.classList.remove('hidden');
+        bar.innerHTML = pendingAttachments.map((a, idx) => `
+          <div class="shrink-0 inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-xl bg-elevated border border-borderdark text-xs text-gray-200">
+            ${a.kind === 'image'
+              ? `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-7 h-7 rounded-lg object-cover" />`
+              : `<span class="text-ambermask">📄</span>`}
+            <span class="max-w-[120px] truncate text-[11px] font-medium">${escapeHtml(a.name)}</span>
+            <button type="button" data-remove-att="${idx}" class="text-gray-400 hover:text-red-400 ml-0.5">×</button>
+          </div>
+        `).join('');
+      }
+
+      // Script Pacing & Runtime Meter (~155 WPM)
+      function computePacingBadge(text) {
+        const clean = String(text || '').replace(/[*`#_]+/g, ' ');
+        const words = clean.trim().split(/\s+/).filter(Boolean).length;
+        const secs = Math.max(1, Math.round((words / 155) * 60));
+        const firstLine = clean.split(/\n/).find(l => /VO:|"/.test(l)) || clean.slice(0, 140);
+        const hookWords = firstLine.trim().split(/\s+/).filter(Boolean).length;
+        const hookOk = hookWords <= 28;
+        return `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-obsidian border border-borderdark text-neutral-300">⏱ ~${secs}s · ${words}w · ${hookOk ? 'Hook ≤10s ✓' : 'Tighten Hook'}</span>`;
+      }
+
+      // Dynamic standalone PWA manifest for iPhone Add to Home Screen
+      try {
+        const manifestObj = {
+          name: 'MaskOS Studio',
+          short_name: 'MaskOS',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#000000',
+          theme_color: '#000000'
+        };
+        const mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const mLink = document.createElement('link');
+        mLink.rel = 'manifest';
+        mLink.href = URL.createObjectURL(mBlob);
+        document.head.appendChild(mLink);
+      } catch (e) {}
+
+      // One-Tap YouTube Publish Kit
+      function updatePubTitleCounter() {
+        const len = (document.getElementById('pubTitleInput').value || '').length;
+        const el = document.getElementById('pubTitleCounter');
+        el.textContent = `${len} / 60 chars`;
+        el.className = 'text-[11px] font-mono ' + (len <= 60 ? 'text-emerald-400' : 'text-red-400');
+      }
+
+      function openPublishModal(sourceText) {
+        const room = getCurrentRoom();
+        const userMsgs = room.messages.filter(m => m.senderType === 'user');
+        const rawPrompt = userMsgs.length ? userMsgs[userMsgs.length - 1].text : 'Doctor Doom';
+        const match = rawPrompt.match(/Your Life as\s+([A-Za-z0-9\s'-]+)/i);
+        const subject = match ? match[1].trim().slice(0, 32) : rawPrompt.slice(0, 32);
+        const title = subject.toLowerCase().startsWith('your life as') ? subject : `Your Life as ${subject}: One Mistake Changed Everything`;
+        const desc = `What would actually happen if you lived as ${subject}? We break down the exact timeline from Day 1 to the final verdict.\n\n0:00 The 10-Second Hook\n0:12 Day 1 — How It Starts\n0:30 The Turning Point\n0:48 The Catch & Case File Verdict\n\nSubscribe to @behindthemaskcomics for more comic documentaries.`;
+        const pinned = `Would you have made the same choice as ${subject}, or walked away on Day 1? Drop your verdict below 👇`;
+        const tags = `#behindthemaskcomics #comics #${subject.toLowerCase().replace(/[^a-z0-9]+/g, '')} #comiclore #storytime`;
+
+        document.getElementById('pubTitleInput').value = title.slice(0, 60);
+        document.getElementById('pubDescInput').value = desc;
+        document.getElementById('pubPinnedInput').value = pinned;
+        document.getElementById('pubTagsInput').value = tags;
+        updatePubTitleCounter();
+        document.getElementById('publishModal').classList.remove('hidden');
+      }
+
+      function runGlobalSearch(q) {
+        const resEl = document.getElementById('globalSearchResults');
+        const term = (q || '').trim().toLowerCase();
+        if (!term) {
+          resEl.innerHTML = 'Type to search across your entire studio...';
+          return;
+        }
+        const hits = [];
+        state.rooms.forEach(r => {
+          r.messages.forEach(m => {
+            if ((m.text || '').toLowerCase().includes(term)) {
+              hits.push({ kind: '#' + r.name, title: m.senderName, snippet: m.text.slice(0, 90), action: 'room', targetId: r.id });
+            }
+          });
+        });
+        state.memories.forEach(m => {
+          if ((m.title + ' ' + m.content).toLowerCase().includes(term)) {
+            hits.push({ kind: 'Memory', title: m.title, snippet: m.content.slice(0, 90), action: 'tab', targetId: 'memory' });
+          }
+        });
+        state.vault.forEach(v => {
+          if ((v.title + ' ' + v.content).toLowerCase().includes(term)) {
+            hits.push({ kind: 'Vault', title: v.title, snippet: (v.content || '').slice(0, 90), action: 'tab', targetId: 'vault' });
+          }
+        });
+        state.episodes.forEach(ep => {
+          if (ep.title.toLowerCase().includes(term)) {
+            hits.push({ kind: 'Board · ' + ep.stage, title: ep.title, snippet: ep.channel, action: 'tab', targetId: 'studio' });
+          }
+        });
+        if (!hits.length) {
+          resEl.innerHTML = `<div class="py-4 text-center text-neutral-500">No matches for "${escapeHtml(term)}".</div>`;
+          return;
+        }
+        resEl.innerHTML = hits.slice(0, 12).map(h => `
+          <button type="button" data-search-action="${escapeHtml(h.action)}" data-search-target="${escapeHtml(h.targetId)}" class="w-full text-left rounded-xl bg-obsidian hover:bg-elevated border border-borderdark px-3 py-2 transition block">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-white truncate">${escapeHtml(h.title)}</span>
+              <span class="text-[10px] font-mono text-neutral-400 shrink-0">${escapeHtml(h.kind)}</span>
+            </div>
+            <div class="text-[11px] text-neutral-400 truncate mt-0.5">${escapeHtml(h.snippet)}</div>
+          </button>
+        `).join('');
+      }
+
+      const STAGES = [
+        { key: 'idea', label: 'Idea', cls: 'text-gray-300 border-gray-600/40' },
+        { key: 'scripted', label: 'Scripted', cls: 'text-blue-300 border-blue-500/40' },
+        { key: 'approved', label: 'Approved', cls: 'text-amber-300 border-amber-500/40' },
+        { key: 'rendered', label: 'Rendered', cls: 'text-purple-300 border-purple-500/40' },
+        { key: 'posted', label: 'Posted', cls: 'text-emerald-300 border-emerald-500/40' }
+      ];
+
+      function speakText(text) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Voice playback not supported in this browser');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const clean = String(text || '').replace(/[*`#_~>]+/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!clean) return;
+          const u = new SpeechSynthesisUtterance(clean.slice(0, 1200));
+          u.rate = 1.05;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      async function sendWebhookAlert(messageText) {
+        const url = (state.settings.webhookUrl || '').trim();
+        if (!url) return false;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: messageText, text: messageText })
+          });
+          return res.ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function renderPlaybooks() {
+        const wrap = document.getElementById('playbooksList');
+        wrap.innerHTML = state.playbooks.map(pb => `
+          <div class="rounded-xl bg-obsidian border border-borderdark p-3 flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(pb.name)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">${escapeHtml(pb.tag || 'Custom')}</span>
+              </div>
+              <p class="text-[11px] text-gray-400 line-clamp-2">${escapeHtml(pb.prompt)}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-run-pb="${escapeHtml(pb.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">Run</button>
+              <button type="button" data-del-pb="${escapeHtml(pb.id)}" class="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-elevated"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderStudio() {
+        const sub = state.studioSubTab || 'board';
+        document.getElementById('studioSubBoard').classList.toggle('hidden', sub !== 'board');
+        document.getElementById('studioSubRoutines').classList.toggle('hidden', sub !== 'routines');
+        document.querySelectorAll('.studio-sub-btn').forEach(btn => {
+          const act = btn.dataset.studioSub === sub;
+          btn.className = 'studio-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ' +
+            (act ? 'bg-ambermask text-obsidian' : 'text-gray-400 hover:text-white');
+        });
+
+        const grid = document.getElementById('episodeBoardGrid');
+        grid.innerHTML = STAGES.map((st, sIdx) => {
+          const eps = state.episodes.filter(ep => ep.stage === st.key);
+          return `
+            <div class="rounded-2xl bg-surface border border-borderdark p-2.5 flex flex-col gap-2 min-h-[160px]">
+              <div class="flex items-center justify-between px-1 pb-1 border-b border-borderdark">
+                <span class="text-[11px] font-bold uppercase tracking-wider ${st.cls.split(' ')[0]}">${st.label}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-elevated text-gray-300 font-bold">${eps.length}</span>
+              </div>
+              <div class="space-y-2 flex-1">
+                ${eps.map(ep => `
+                  <div class="rounded-xl bg-obsidian border border-borderdark p-2.5 space-y-2">
+                    <div class="flex items-start justify-between gap-1">
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${ep.channel === 'Ziggy' ? 'bg-cyan-500/15 text-cyan-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(ep.channel || 'BTM')}</span>
+                      <button type="button" data-del-ep="${escapeHtml(ep.id)}" class="text-gray-500 hover:text-red-400 text-xs">×</button>
+                    </div>
+                    <div class="text-xs font-semibold text-white leading-snug break-words">${escapeHtml(ep.title)}</div>
+                    <div class="flex items-center justify-between gap-1 pt-1 border-t border-borderdark/60">
+                      <div class="flex items-center gap-1">
+                        ${sIdx > 0 ? `<button type="button" data-move-ep="${escapeHtml(ep.id)}" data-dir="-1" title="Move back" class="px-1.5 py-0.5 rounded bg-elevated hover:bg-borderdark text-[10px] text-gray-300">←</button>` : ''}
+                        ${sIdx < STAGES.length - 1 ? `<button type="button" data-move-ep="${escapeHtml(ep.id)}" data-dir="1" title="Move forward" class="px-1.5 py-0.5 rounded bg-elevated hover:bg-borderdark text-[10px] text-ambermask font-bold">→</button>` : ''}
+                      </div>
+                      <button type="button" data-chat-ep="${escapeHtml(ep.id)}" class="text-[10px] font-semibold text-gray-400 hover:text-white">Script →</button>
+                    </div>
+                  </div>
+                `).join('') || '<div class="text-[11px] text-gray-500 text-center py-4">Empty</div>'}
+              </div>
+            </div>`;
+        }).join('');
+
+        const rtWrap = document.getElementById('routinesList');
+        rtWrap.innerHTML = state.routines.map(rt => `
+          <div class="rounded-2xl bg-surface border border-borderdark p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold ${rt.enabled ? 'text-white' : 'text-gray-500 line-through'}">${escapeHtml(rt.name)}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-obsidian border border-borderdark text-cyan-300">${escapeHtml(rt.cronLabel || rt.cron)}</span>
+                ${rt.workflow ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-obsidian border border-borderdark text-amber-300">${escapeHtml(rt.workflow)}</span>` : ''}
+              </div>
+              <p class="text-xs text-gray-300">${escapeHtml(rt.prompt)}</p>
+              ${rt.lastRun ? `<div class="text-[10px] text-gray-500">Last run: ${escapeHtml(rt.lastRun)}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <button type="button" data-run-rt="${escapeHtml(rt.id)}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">Run Now</button>
+              <button type="button" data-copy-yml="${escapeHtml(rt.id)}" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-elevated hover:bg-borderdark text-gray-200 border border-borderdark transition">Copy .yml</button>
+              <button type="button" data-toggle-rt="${escapeHtml(rt.id)}" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border ${rt.enabled ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-elevated text-gray-400 border-borderdark'}">${rt.enabled ? 'On' : 'Off'}</button>
+              <button type="button" data-del-rt="${escapeHtml(rt.id)}" class="p-1.5 rounded-xl text-gray-400 hover:text-red-400 hover:bg-elevated"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </div>
           </div>
         `).join('');
@@ -758,6 +1620,9 @@
         document.getElementById('ghRepoInput').value = s.ghRepo || '';
         document.getElementById('ghWorkflowInput').value = s.ghWorkflow || '';
         document.getElementById('ghTokenInput').value = s.ghToken || '';
+        document.getElementById('ghSyncPathInput').value = s.ghSyncPath || 'maskos_sync.json';
+        document.getElementById('webhookUrlInput').value = s.webhookUrl || '';
+        document.getElementById('syncLastTime').textContent = state.lastSyncedAt ? 'Synced ' + state.lastSyncedAt : 'Not synced yet';
         syncProviderFields();
       }
 
@@ -774,6 +1639,10 @@
         renderMessages();
         renderBots();
         renderMemories();
+        renderVault();
+        renderStudio();
+        renderPlaybooks();
+        renderPendingAttachments();
         renderSettings();
         if (window.lucide) lucide.createIcons();
       }
@@ -785,15 +1654,34 @@
       }
 
       function buildConversationContext(maxItems) {
-        const recent = state.messages
+        const room = getCurrentRoom();
+        const recent = room.messages
           .filter(m => m.senderType === 'user' || (m.senderType === 'bot' && !m.typing))
           .slice(-maxItems);
         return recent.map(m => `${m.senderType === 'user' ? 'USER' : m.senderName.toUpperCase()}: ${m.text}`).join('\n\n');
       }
 
-      async function callOpenRouter(bot, userGoal, signal) {
-        const sys = bot.systemPrompt + buildMemoryBlock();
-        const thread = buildConversationContext(8);
+      function formatAttachmentText(attachments) {
+        if (!Array.isArray(attachments) || !attachments.length) return '';
+        const textFiles = attachments.filter(a => a.kind === 'text' && a.textContent);
+        if (!textFiles.length) return '';
+        return '\n\nATTACHED FILES:\n' + textFiles.map(f => `--- ${f.name} ---\n${f.textContent.slice(0, 6000)}`).join('\n\n');
+      }
+
+      async function fetchOpenRouterOnce(modelId, sys, userMsg, attachments, useWeb, signal) {
+        const imgAtts = (attachments || []).filter(a => a.kind === 'image' && a.dataUrl);
+        const userContent = imgAtts.length
+          ? [{ type: 'text', text: userMsg }, ...imgAtts.map(a => ({ type: 'image_url', image_url: { url: a.dataUrl } }))]
+          : userMsg;
+        const payload = {
+          model: modelId,
+          messages: [
+            { role: 'system', content: sys },
+            { role: 'user', content: userContent }
+          ]
+        };
+        if (useWeb) payload.plugins = [{ id: 'web', max_results: 3 }];
+
         const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
           signal,
@@ -803,72 +1691,143 @@
             'HTTP-Referer': 'https://maskos.local',
             'X-Title': 'MaskOS Multi-Bot Studio'
           },
-          body: JSON.stringify({
-            model: (state.settings.openrouterModel || 'openrouter/free').trim(),
-            messages: [
-              { role: 'system', content: sys },
-              { role: 'user', content: `Current squad thread:\n${thread}\n\nNow respond in-character as ${bot.name} (${bot.role}) to advance the user's request: "${userGoal}". Keep it sharp and actionable.` }
-            ]
-          })
+          body: JSON.stringify(payload)
         });
         if (!res.ok) {
           const errText = await res.text();
-          throw new Error(`OpenRouter HTTP ${res.status}: ${errText.slice(0, 140)}`);
+          const err = new Error(`OpenRouter HTTP ${res.status}: ${errText.slice(0, 140)}`);
+          err.status = res.status;
+          throw err;
         }
         const data = await res.json();
-        return data?.choices?.[0]?.message?.content?.trim() || '(No response returned)';
+        const annotations = data?.choices?.[0]?.message?.annotations || [];
+        const sources = annotations
+          .filter(a => a.type === 'url_citation' && a.url_citation?.url)
+          .map(a => ({ title: a.url_citation.title || a.url_citation.url, url: a.url_citation.url }))
+          .slice(0, 4);
+        return {
+          text: data?.choices?.[0]?.message?.content?.trim() || '(No response returned)',
+          sources
+        };
       }
 
-      async function callGemini(bot, userGoal, signal) {
+      async function callOpenRouter(bot, userGoal, attachments, signal) {
         const sys = bot.systemPrompt + buildMemoryBlock();
         const thread = buildConversationContext(8);
-        const model = (state.settings.geminiModel || 'gemini-2.5-flash').trim();
+        const userMsg = `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nNow respond in-character as ${bot.name} (${bot.role}) to advance: "${userGoal}". Keep it sharp and actionable.`;
+        const primaryModel = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.openrouterModel || 'openrouter/free').trim();
+        const wantWeb = state.webSearch && (bot.id === 'scout' || bot.id === 'checker' || state.targetBotId === bot.id);
+
+        try {
+          const r = await fetchOpenRouterOnce(primaryModel, sys, userMsg, attachments, wantWeb, signal);
+          return { text: r.text, sources: r.sources, modelUsed: primaryModel + (wantWeb ? ' · web' : '') };
+        } catch (err) {
+          if (wantWeb && !signal.aborted) {
+            try {
+              const rNoWeb = await fetchOpenRouterOnce(primaryModel, sys, userMsg, attachments, false, signal);
+              return { text: rNoWeb.text, sources: [], modelUsed: primaryModel };
+            } catch (e2) { err = e2; }
+          }
+          if ((err.status === 429 || err.status === 503 || err.status === 404 || err.status === 400) && primaryModel !== 'openrouter/free' && !signal.aborted) {
+            showToast(`${bot.name}: auto-fallback → openrouter/free`);
+            const fb = await fetchOpenRouterOnce('openrouter/free', sys, userMsg, [], false, signal);
+            return { text: fb.text, sources: [], modelUsed: 'openrouter/free (fallback)' };
+          }
+          throw err;
+        }
+      }
+
+      async function callGemini(bot, userGoal, attachments, signal) {
+        const sys = bot.systemPrompt + buildMemoryBlock();
+        const thread = buildConversationContext(8);
+        const model = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.geminiModel || 'gemini-2.5-flash').trim();
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.settings.geminiKey.trim())}`;
+        const parts = [{ text: `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nRespond as ${bot.name} (${bot.role}) for: "${userGoal}".` }];
+        (attachments || []).filter(a => a.kind === 'image' && a.dataUrl).forEach(a => {
+          const commaIdx = a.dataUrl.indexOf(',');
+          const b64 = commaIdx !== -1 ? a.dataUrl.slice(commaIdx + 1) : '';
+          if (b64) parts.push({ inlineData: { mimeType: a.mimeType || 'image/jpeg', data: b64 } });
+        });
+        const body = {
+          systemInstruction: { parts: [{ text: sys }] },
+          contents: [{ role: 'user', parts }]
+        };
+        const wantWeb = state.webSearch && (bot.id === 'scout' || bot.id === 'checker' || state.targetBotId === bot.id);
+        if (wantWeb) body.tools = [{ google_search: {} }];
+
         const res = await fetch(url, {
           method: 'POST',
           signal,
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sys }] },
-            contents: [{ role: 'user', parts: [{ text: `Current squad thread:\n${thread}\n\nRespond as ${bot.name} (${bot.role}) for: "${userGoal}".` }] }]
-          })
+          body: JSON.stringify(body)
         });
         if (!res.ok) {
           const errText = await res.text();
           throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 140)}`);
         }
         const data = await res.json();
-        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '(No response returned)';
+        const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const sources = chunks
+          .filter(c => c.web?.uri)
+          .map(c => ({ title: c.web.title || c.web.uri, url: c.web.uri }))
+          .slice(0, 4);
+        return {
+          text: data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '(No response returned)',
+          sources,
+          modelUsed: model + (wantWeb ? ' · web' : '')
+        };
       }
 
-      function generateDemoReply(bot, prompt) {
+      function generateDemoReply(bot, prompt, attachments) {
         const lower = prompt.toLowerCase();
         const subject = lower.includes('clayface') ? 'Clayface' : lower.includes('ultron') ? 'Ultron' : lower.includes('venom') ? 'Venom' : 'Doctor Doom';
 
         if (bot.id === 'scout') {
           if (subject === 'Clayface') {
-            return `**Viral Brief — Clayface (Demo Mode)**\n• **Why now:** Fresh theatrical buzz + dark body-horror tragedy fits your Graphic-Novel Noir lane.\n• **10s Stat Hook:** "You had **1 face** yesterday. Tonight you can't remember which of the **400** is yours."\n• **5 Beats:** 1) Failed actor uses experimental Renuyu cream → 2) Instant fame & perfect disguises → 3) Skin melts on live set → 4) Trapped as shifting mud → 5) Forgetting your real name.\n\nHanding off to **@Director** for the 60s bold-outline script.`;
+            return {
+              text: `**Viral Brief — Clayface (Demo Mode)**\n• **Why now:** Fresh theatrical buzz + dark body-horror tragedy fits your Graphic-Novel Noir lane.\n• **10s Stat Hook:** "You had **1 face** yesterday. Tonight you can't remember which of the **400** is yours."\n• **5 Beats:** 1) Failed actor uses experimental Renuyu cream → 2) Instant fame & perfect disguises → 3) Skin melts on live set → 4) Trapped as shifting mud → 5) Forgetting your real name.\n\nHanding off to **@Director** for the 60s bold-outline script.`,
+              modelUsed: 'demo-scout'
+            };
           }
-          return `**Viral Brief — ${subject} (Demo Mode)**\n• **Why now:** Massive December box-office wave around *Avengers: Doomsday*—#1 searched comic character right now.\n• **10s Stat Hook:** "You refused to wait **10 minutes** for iron to cool—and sealed your face behind a mask forever."\n• **5 Beats:** 1) Brilliant outcast at Empire State University → 2) Machine explodes, leaving a tiny scar → 3) Monks forge your iron mask → 4) You slam it on red-hot → 5) Absolute ruler of Latveria, trapped by your own ego.\n\nHanding off to **@Director** for the 60s script.`;
+          return {
+            text: `${attachments && attachments.length ? `*(Analyzed ${attachments.length} attached file${attachments.length > 1 ? 's' : ''})*\n` : ''}**Viral Brief — ${subject} (Demo Mode)**\n• **Why now:** Massive December wave around *Avengers: Doomsday*—top searched comic villain right now.\n• **10s Stat Hook:** "You refused to wait **10 minutes** for iron to cool—and sealed your face behind a mask forever."\n• **5 Beats:** 1) Brilliant outcast at Empire State University → 2) Machine explodes, leaving a tiny scar → 3) Monks forge your iron mask → 4) You slam it on red-hot → 5) Absolute ruler of Latveria, trapped by your own ego.\n\nHanding off to **@Director** for the 60s script.`,
+            modelUsed: state.webSearch ? 'demo-scout · web' : 'demo-scout',
+            sources: state.webSearch ? [{ title: 'Marvel Comics Database — Doctor Doom', url: 'https://www.marvel.com/characters/doctor-doom-victor-von-doom' }] : []
+          };
         }
 
         if (bot.id === 'director') {
-          return `**60-Second Opener — Your Life as ${subject}**\n\n**Scene 1** | \`BADGE: DAY 1\`\n• **VO:** "The iron is still glowing orange. Wait ten minutes—or put it on now?"\n• **VISUAL:** Close-up bold-outline figure holding glowing mask, amber rim-light, radial speedlines.\n• **BANNER:** \`STILL HOT.\` | **SFX:** \`metal_hiss\`\n\n**Scene 2** | \`BADGE: 10 MINUTES EARLIER\`\n• **VO:** "One hairline scar. Most people would walk away. Not you."\n• **VISUAL:** Split-screen \`EGO?\` vs \`SURVIVE?\`, red/blue noir ink contrast.\n• **BANNER:** \`ONE SCAR.\` | **SFX:** \`heartbeat_boom\`\n\n**Scene 3** | \`BADGE: LATVERIA\`\n• **VO:** "You slam the iron onto your skin. Now nobody ever sees the flaw."\n• **VISUAL:** Full silhouette on throne, green cloak billowing, glowing white eyes.\n• **BANNER:** \`SEALED FOREVER.\` | **SFX:** \`clang_echo\`\n\nPassing to **@Checker** for lore audit.`;
+          return {
+            text: `**60-Second Opener — Your Life as ${subject}**\n\n**Scene 1** | \`BADGE: DAY 1\`\n• **VO:** "The iron is still glowing orange. Wait ten minutes—or put it on now?"\n• **VISUAL:** Close-up bold-outline figure holding glowing mask, amber rim-light, radial speedlines.\n• **BANNER:** \`STILL HOT.\` | **SFX:** \`metal_hiss\`\n\n**Scene 2** | \`BADGE: 10 MINUTES EARLIER\`\n• **VO:** "One hairline scar. Most people would walk away. Not you."\n• **VISUAL:** Split-screen \`EGO?\` vs \`SURVIVE?\`, red/blue noir ink contrast.\n• **BANNER:** \`ONE SCAR.\` | **SFX:** \`heartbeat_boom\`\n\n**Scene 3** | \`BADGE: LATVERIA\`\n• **VO:** "You slam the iron onto your skin. Now nobody ever sees the flaw."\n• **VISUAL:** Full silhouette on throne, green cloak billowing, glowing white eyes.\n• **BANNER:** \`SEALED FOREVER.\` | **SFX:** \`clang_echo\`\n\nPassing to **@Checker** for lore audit.`,
+            modelUsed: 'demo-director'
+          };
         }
 
         if (bot.id === 'checker') {
-          return `**Lore Audit Complete**\n• **Verified:** Small-scar + hot-mask sequence aligns with John Byrne's classic retelling (*Fantastic Four #278*, 1985), while the origin traces back to *Fantastic Four #5* (1962) & *Annual #2* (1964).\n• **Pacing Check:** 3–5s cuts, second-person stakes, zero filler.\n• **STATUS: APPROVED** — handing to **@Packager** for CTR titles & HUD.`;
+          return {
+            text: `**Lore Audit Complete**\n• **Verified:** Small-scar + hot-mask sequence aligns with John Byrne's classic retelling (*Fantastic Four #278*, 1985), while the origin traces back to *Fantastic Four #5* (1962) & *Annual #2* (1964).\n• **Pacing Check:** 3–5s cuts, second-person stakes, zero filler.\n• **STATUS: APPROVED** — handing to **@Packager** for CTR titles & HUD.`,
+            modelUsed: 'demo-checker'
+          };
         }
 
         if (bot.id === 'packager') {
-          return `**Final Packaging — Ready to Render**\n• **Title 1:** Your Life as ${subject}: One Scar Ruined Everything\n• **Title 2:** Why ${subject} Put on a Red-Hot Mask (Your Life as Doom)\n• **Title 3:** Your Life as ${subject}: From Outcast to God\n• **Bottom-Left HUD:** \`HUMANITY ↔ IRON\` slider (drops 100% → 0% across scenes)\n• **Final Stamp:** \`CASE FILE // SEALED\`\n\nTap **Render** in the top-right to copy this package or trigger GitHub Actions!`;
+          return {
+            text: `**Final Packaging — Ready for Approval**\n• **Title 1:** Your Life as ${subject}: One Scar Ruined Everything\n• **Title 2:** Why ${subject} Put on a Red-Hot Mask (Your Life as Doom)\n• **Title 3:** Your Life as ${subject}: From Outcast to God\n• **Bottom-Left HUD:** \`HUMANITY ↔ IRON\` slider (drops 100% → 0% across scenes)\n• **Final Stamp:** \`CASE FILE // SEALED\``,
+            modelUsed: 'demo-packager'
+          };
         }
 
-        return `**${bot.name} (${bot.role})** reviewed the thread for "${prompt}" and added its notes to the squad handoff. *(Plug in your free OpenRouter or Gemini key in Settings for live AI responses.)*`;
+        return {
+          text: `**${bot.name} (${bot.role})** reviewed the thread for "${prompt}" and added its notes to the squad handoff.`,
+          modelUsed: 'demo'
+        };
       }
 
-      async function runSquad(promptText) {
-        if (isRunning || !promptText.trim()) return;
+      async function runSquad(promptText, customQueueIds, passedAttachments) {
+        const atts = Array.isArray(passedAttachments) ? passedAttachments : [];
+        if (isRunning || (!promptText.trim() && !atts.length)) return;
+        const finalPrompt = promptText.trim() || 'Analyze the attached image/file and pitch the next move for our channel.';
+        const room = getCurrentRoom();
         isRunning = true;
         abortController = new AbortController();
 
@@ -876,18 +1835,21 @@
         document.getElementById('btnStopRun').classList.remove('hidden');
         document.getElementById('btnStopRun').classList.add('inline-flex');
 
-        state.messages.push({
+        room.messages.push({
           id: 'u-' + Date.now(),
           senderType: 'user',
           senderName: 'You',
-          text: promptText.trim(),
+          text: finalPrompt,
+          attachments: atts,
           timestamp: getNowTime()
         });
         saveState();
         renderMessages();
 
         let queue = [];
-        if (state.targetBotId !== 'all') {
+        if (Array.isArray(customQueueIds) && customQueueIds.length) {
+          queue = customQueueIds.map(id => state.bots.find(b => b.id === id)).filter(Boolean);
+        } else if (state.targetBotId !== 'all') {
           const single = state.bots.find(b => b.id === state.targetBotId);
           if (single) queue = [single];
         } else if (state.autoRelay) {
@@ -898,7 +1860,7 @@
         }
 
         if (!queue.length) {
-          state.messages.push({
+          room.messages.push({
             id: 'sys-' + Date.now(),
             senderType: 'system',
             senderName: 'MaskOS',
@@ -912,11 +1874,12 @@
         const useOpenRouter = state.settings.provider === 'openrouter' && state.settings.openrouterKey.trim();
         const useGemini = state.settings.provider === 'gemini' && state.settings.geminiKey.trim();
 
+        let completedCount = 0;
         for (const bot of queue) {
           if (abortController.signal.aborted) break;
 
           const tempId = 'b-' + Date.now() + '-' + bot.id;
-          state.messages.push({
+          room.messages.push({
             id: tempId,
             senderType: 'bot',
             botId: bot.id,
@@ -925,35 +1888,40 @@
             color: bot.color,
             typing: true,
             text: '',
+            modelUsed: '',
             timestamp: getNowTime()
           });
           renderMessages();
 
           try {
-            let reply = '';
+            let resObj;
             if (useOpenRouter) {
-              reply = await callOpenRouter(bot, promptText, abortController.signal);
+              resObj = await callOpenRouter(bot, finalPrompt, atts, abortController.signal);
             } else if (useGemini) {
-              reply = await callGemini(bot, promptText, abortController.signal);
+              resObj = await callGemini(bot, finalPrompt, atts, abortController.signal);
             } else {
               await new Promise((resolve, reject) => {
-                const t = setTimeout(resolve, 700);
+                const t = setTimeout(resolve, 650);
                 abortController.signal.addEventListener('abort', () => { clearTimeout(t); reject(new Error('Aborted')); }, { once: true });
               });
-              reply = generateDemoReply(bot, promptText);
+              resObj = generateDemoReply(bot, finalPrompt, atts);
             }
 
-            const idx = state.messages.findIndex(m => m.id === tempId);
+            const idx = room.messages.findIndex(m => m.id === tempId);
             if (idx !== -1) {
-              state.messages[idx].typing = false;
-              state.messages[idx].text = reply;
-              state.messages[idx].timestamp = getNowTime();
+              room.messages[idx].typing = false;
+              room.messages[idx].text = resObj.text;
+              room.messages[idx].modelUsed = resObj.modelUsed || '';
+              room.messages[idx].sources = resObj.sources || [];
+              room.messages[idx].timestamp = getNowTime();
+              completedCount++;
+              if (state.voiceOut) speakText(resObj.text);
             }
           } catch (err) {
-            const idx = state.messages.findIndex(m => m.id === tempId);
+            const idx = room.messages.findIndex(m => m.id === tempId);
             if (idx !== -1) {
-              state.messages[idx].typing = false;
-              state.messages[idx].text = err.name === 'AbortError' || err.message === 'Aborted'
+              room.messages[idx].typing = false;
+              room.messages[idx].text = err.name === 'AbortError' || err.message === 'Aborted'
                 ? '*(Stopped by user)*'
                 : `**API Error:** ${err.message}\n\nCheck your key/model in **API & Render** or switch back to \`openrouter/free\`.`;
             }
@@ -962,6 +1930,16 @@
 
           saveState();
           renderMessages();
+        }
+
+        // Insert Approval Gate card if enabled and multi-bot run completed
+        if (state.approvalGate && completedCount >= 2 && !abortController.signal.aborted) {
+          room.messages.push({
+            id: 'app-' + Date.now(),
+            senderType: 'approval',
+            resolved: false,
+            timestamp: getNowTime()
+          });
         }
 
         finishRun();
@@ -977,7 +1955,171 @@
         renderMessages();
       }
 
-      // Navigation handlers
+      // Live Render Modal & GitHub Actions Tracker
+      function openRenderModal() {
+        const room = getCurrentRoom();
+        const botMsgs = room.messages.filter(m => m.senderType === 'bot' && !m.typing);
+        const directorMsg = [...botMsgs].reverse().find(m => m.botId === 'director');
+        const userMsgs = room.messages.filter(m => m.senderType === 'user');
+        const lastPrompt = userMsgs.length ? userMsgs[userMsgs.length - 1].text : '';
+        const autoTitle = lastPrompt ? lastPrompt.slice(0, 64) : 'Your Life as Doctor Doom';
+        const payload = directorMsg
+          ? directorMsg.text
+          : (botMsgs.length
+              ? botMsgs.slice(-4).map(m => `[${m.senderName}]\n${m.text}`).join('\n\n---\n\n')
+              : 'Run a squad prompt first (e.g., "60s Doctor Doom opener") to generate a render package.');
+        document.getElementById('renderTitleInput').value = autoTitle;
+        document.getElementById('renderPayloadText').value = payload;
+        document.getElementById('renderStatusMsg').classList.add('hidden');
+        document.getElementById('renderModal').classList.remove('hidden');
+      }
+
+      function setTrackerSteps(stage) {
+        const q = document.getElementById('stepQueued');
+        const r = document.getElementById('stepRunning');
+        const d = document.getElementById('stepDone');
+        const base = 'py-1.5 rounded-lg border transition ';
+        const idle = base + 'bg-elevated text-gray-400 border-borderdark';
+        const active = base + 'bg-blue-500/20 text-blue-300 border-blue-500/40';
+        const done = base + 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        const fail = base + 'bg-red-500/20 text-red-300 border-red-500/40';
+
+        q.className = idle; r.className = idle; d.className = idle;
+        if (stage === 'queued') { q.className = active; }
+        else if (stage === 'in_progress') { q.className = done; r.className = active; }
+        else if (stage === 'success') { q.className = done; r.className = done; d.className = done; }
+        else if (stage === 'failed') { q.className = done; r.className = done; d.className = fail; }
+      }
+
+      function updateHeaderPill(visible, text, isDone) {
+        const pill = document.getElementById('headerRenderPill');
+        const pillText = document.getElementById('headerRenderPillText');
+        if (!visible) {
+          pill.classList.add('hidden');
+          pill.classList.remove('inline-flex');
+          return;
+        }
+        pill.classList.remove('hidden');
+        pill.classList.add('inline-flex');
+        pillText.textContent = text;
+        pill.className = isDone
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 whitespace-nowrap inline-flex items-center gap-1'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/40 whitespace-nowrap inline-flex items-center gap-1';
+      }
+
+      async function pollLatestRenderRun() {
+        const { ghRepo, ghToken } = state.settings;
+        const metaEl = document.getElementById('trackerMeta');
+        const dlWrap = document.getElementById('trackerDownloadWrap');
+        if (!ghRepo || !ghToken) {
+          metaEl.textContent = 'Add your GitHub repo & Personal Access Token in API & Render to track live MP4 renders.';
+          return;
+        }
+        try {
+          const res = await fetch(`https://api.github.com/repos/${ghRepo}/actions/runs?per_page=1`, {
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': 'Bearer ' + ghToken
+            }
+          });
+          if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+          const data = await res.json();
+          const run = data?.workflow_runs?.[0];
+          if (!run) {
+            metaEl.textContent = 'No workflow runs found yet on ' + ghRepo;
+            return;
+          }
+
+          if (run.status === 'queued' || run.status === 'waiting') {
+            setTrackerSteps('queued');
+            metaEl.innerHTML = `Run <strong>#${run.run_number}</strong> is queued on GitHub Actions...`;
+            dlWrap.classList.add('hidden');
+            updateHeaderPill(true, 'Queued...', false);
+          } else if (run.status === 'in_progress') {
+            setTrackerSteps('in_progress');
+            metaEl.innerHTML = `Run <strong>#${run.run_number}</strong> is rendering your 1080p MP4 now...`;
+            dlWrap.classList.add('hidden');
+            updateHeaderPill(true, 'Rendering MP4...', false);
+          } else if (run.status === 'completed') {
+            stopPolling();
+            if (run.conclusion === 'success') {
+              setTrackerSteps('success');
+              metaEl.innerHTML = `Run <strong>#${run.run_number}</strong> finished cleanly!`;
+              dlWrap.innerHTML = `<a href="${escapeHtml(run.html_url)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-500/30 transition">⬇ Download output.mp4 on GitHub Actions →</a>`;
+              dlWrap.classList.remove('hidden');
+              updateHeaderPill(true, 'MP4 Ready ✓', true);
+              showToast('MP4 render finished!');
+              sendWebhookAlert(`🎬 MaskOS MP4 Render #${run.run_number} is READY! Download here: ${run.html_url}`);
+            } else {
+              setTrackerSteps('failed');
+              metaEl.innerHTML = `Run <strong>#${run.run_number}</strong> ended with: <strong>${escapeHtml(run.conclusion || 'failed')}</strong>.`;
+              dlWrap.innerHTML = `<a href="${escapeHtml(run.html_url)}" target="_blank" rel="noopener noreferrer" class="text-xs underline text-red-300">Inspect error logs on GitHub →</a>`;
+              dlWrap.classList.remove('hidden');
+              updateHeaderPill(false, '', false);
+            }
+          }
+        } catch (err) {
+          metaEl.textContent = 'Tracker check failed: ' + err.message;
+        }
+      }
+
+      function startPolling() {
+        stopPolling();
+        pollLatestRenderRun();
+        pollIntervalId = setInterval(pollLatestRenderRun, 10000);
+      }
+
+      function stopPolling() {
+        if (pollIntervalId) { clearInterval(pollIntervalId); pollIntervalId = null; }
+      }
+
+      // Voice Input (Web Speech API)
+      const micBtn = document.getElementById('btnVoiceMic');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function setMicUI(active) {
+        isRecording = active;
+        micBtn.className = active
+          ? 'shrink-0 h-10 w-10 rounded-2xl bg-red-500 text-white border border-red-400 flex items-center justify-center transition mic-recording'
+          : 'shrink-0 h-10 w-10 rounded-2xl bg-elevated border border-borderdark text-gray-300 hover:text-white flex items-center justify-center transition';
+      }
+
+      micBtn.addEventListener('click', () => {
+        if (!SpeechRec) {
+          showToast('Voice input not supported in this browser—use iPhone keyboard mic');
+          return;
+        }
+        if (isRecording && recognition) {
+          recognition.stop();
+          setMicUI(false);
+          return;
+        }
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = 'en-US';
+          recognition.interimResults = true;
+          recognition.continuous = false;
+          const startVal = chatInput.value ? chatInput.value + ' ' : '';
+          recognition.onstart = () => { setMicUI(true); showToast('Listening...'); };
+          recognition.onresult = (event) => {
+            let transcript = '';
+            for (let i = 0; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript;
+            }
+            chatInput.value = startVal + transcript;
+            chatInput.style.height = 'auto';
+            chatInput.style.height = Math.min(chatInput.scrollHeight, 128) + 'px';
+          };
+          recognition.onerror = () => { setMicUI(false); showToast('Voice input stopped'); };
+          recognition.onend = () => { setMicUI(false); };
+          recognition.start();
+        } catch (e) {
+          setMicUI(false);
+          showToast('Could not start mic—try Safari on your Home Screen');
+        }
+      });
+
+      // Navigation & Room Switching
       document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
         btn.addEventListener('click', () => {
           state.tab = btn.dataset.tab;
@@ -986,7 +2128,62 @@
         });
       });
 
-      // Chat form & controls
+      function handleRoomClick(e) {
+        const sel = e.target.closest('[data-select-room]');
+        if (sel) {
+          state.activeRoomId = sel.dataset.selectRoom;
+          state.tab = 'chat';
+          saveState();
+          renderNav();
+          renderMessages();
+          return;
+        }
+        const del = e.target.closest('[data-delete-room]');
+        if (del) {
+          if (state.rooms.length <= 1) { showToast('Keep at least 1 room'); return; }
+          state.rooms = state.rooms.filter(r => r.id !== del.dataset.deleteRoom);
+          if (state.activeRoomId === del.dataset.deleteRoom) state.activeRoomId = state.rooms[0].id;
+          saveState();
+          renderNav();
+          renderMessages();
+          showToast('Room deleted');
+        }
+      }
+      document.getElementById('sidebarRoomsList').addEventListener('click', handleRoomClick);
+      document.getElementById('mobileRoomsList').addEventListener('click', handleRoomClick);
+
+      const roomModal = document.getElementById('roomModal');
+      function openRoomModal() {
+        document.getElementById('roomNameInput').value = '';
+        document.getElementById('roomDescInput').value = '';
+        roomModal.classList.remove('hidden');
+      }
+      document.getElementById('btnAddRoomSidebar').addEventListener('click', openRoomModal);
+      document.getElementById('btnAddRoomMobile').addEventListener('click', openRoomModal);
+      document.getElementById('btnCloseRoomModal').addEventListener('click', () => roomModal.classList.add('hidden'));
+      document.getElementById('btnCancelRoomModal').addEventListener('click', () => roomModal.classList.add('hidden'));
+      document.getElementById('roomForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawName = document.getElementById('roomNameInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]+/g, '-');
+        const desc = document.getElementById('roomDescInput').value.trim();
+        if (!rawName) return;
+        const newRoom = {
+          id: 'room-' + Date.now(),
+          name: rawName,
+          description: desc,
+          messages: [makeWelcomeMsg(rawName, desc)]
+        };
+        state.rooms.push(newRoom);
+        state.activeRoomId = newRoom.id;
+        state.tab = 'chat';
+        roomModal.classList.add('hidden');
+        saveState();
+        renderNav();
+        renderMessages();
+        showToast(`Created #${rawName}`);
+      });
+
+      // Chat composer & controls
       const chatInput = document.getElementById('chatInput');
       chatInput.addEventListener('input', () => {
         chatInput.style.height = 'auto';
@@ -1002,10 +2199,13 @@
       document.getElementById('chatForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const val = chatInput.value.trim();
-        if (!val || isRunning) return;
+        if ((!val && !pendingAttachments.length) || isRunning) return;
+        const toSend = pendingAttachments.slice();
+        pendingAttachments = [];
+        renderPendingAttachments();
         chatInput.value = '';
         chatInput.style.height = 'auto';
-        runSquad(val);
+        runSquad(val, null, toSend);
       });
 
       document.getElementById('btnStopRun').addEventListener('click', () => {
@@ -1019,6 +2219,78 @@
         renderChatControls();
         renderNav();
         showToast(state.autoRelay ? 'Auto-Relay enabled' : 'Auto-Relay paused');
+      });
+
+      document.getElementById('btnToggleApproval').addEventListener('click', () => {
+        state.approvalGate = !state.approvalGate;
+        saveState();
+        renderChatControls();
+        showToast(state.approvalGate ? 'Ask First approval gate ON' : 'Ask First approval gate OFF');
+      });
+
+      document.getElementById('btnToggleWebSearch').addEventListener('click', () => {
+        state.webSearch = !state.webSearch;
+        saveState();
+        renderChatControls();
+        showToast(state.webSearch ? 'Live Web Search ON (Gemini & OpenRouter)' : 'Live Web Search OFF');
+      });
+
+      // Image resizing helper for iPhone photos
+      function resizeImageFile(file, maxW) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, maxW / img.width);
+              const w = Math.round(img.width * scale);
+              const h = Math.round(img.height * scale);
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL('image/jpeg', 0.8));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.getElementById('btnAttachFile').addEventListener('click', () => {
+        document.getElementById('fileAttachInput').click();
+      });
+
+      document.getElementById('fileAttachInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const file of files) {
+          if (pendingAttachments.length >= 4) { showToast('Max 4 attachments per message'); break; }
+          if (file.type.startsWith('image/')) {
+            try {
+              const dataUrl = await resizeImageFile(file, 1024);
+              pendingAttachments.push({ kind: 'image', name: file.name, mimeType: 'image/jpeg', dataUrl });
+            } catch (err) {
+              showToast('Could not read image ' + file.name);
+            }
+          } else {
+            try {
+              const txt = await file.text();
+              pendingAttachments.push({ kind: 'text', name: file.name, textContent: txt.slice(0, 12000) });
+            } catch (err) {
+              showToast('Could not read file ' + file.name);
+            }
+          }
+        }
+        e.target.value = '';
+        renderPendingAttachments();
+      });
+
+      document.getElementById('pendingAttachmentsBar').addEventListener('click', (e) => {
+        const rm = e.target.closest('[data-remove-att]');
+        if (!rm) return;
+        pendingAttachments.splice(Number(rm.dataset.removeAtt), 1);
+        renderPendingAttachments();
       });
 
       document.getElementById('botTargetChips').addEventListener('click', (e) => {
@@ -1035,17 +2307,18 @@
         runSquad(chip.dataset.prompt);
       });
 
-      // Message actions (Copy / Save to Memory)
+      // Message & Approval Card actions
       document.getElementById('chatMessages').addEventListener('click', (e) => {
+        const room = getCurrentRoom();
         const copyBtn = e.target.closest('[data-copy-msg]');
         if (copyBtn) {
-          const msg = state.messages.find(m => m.id === copyBtn.dataset.copyMsg);
+          const msg = room.messages.find(m => m.id === copyBtn.dataset.copyMsg);
           if (msg) copyText(msg.text);
           return;
         }
         const memBtn = e.target.closest('[data-save-mem]');
         if (memBtn) {
-          const msg = state.messages.find(m => m.id === memBtn.dataset.saveMem);
+          const msg = room.messages.find(m => m.id === memBtn.dataset.saveMem);
           if (msg) {
             state.memories.unshift({
               id: 'mem-' + Date.now(),
@@ -1058,20 +2331,92 @@
             renderNav();
             showToast('Saved to Shared Memory');
           }
+          return;
+        }
+        const vaultBtn = e.target.closest('[data-save-vault]');
+        if (vaultBtn) {
+          const msg = room.messages.find(m => m.id === vaultBtn.dataset.saveVault);
+          if (msg) {
+            state.vault.unshift({
+              id: 'v-' + Date.now(),
+              type: 'script',
+              title: `${msg.senderName} (#${room.name})`,
+              content: msg.text,
+              imageData: '',
+              createdAt: getNowTime()
+            });
+            saveState();
+            renderVault();
+            renderNav();
+            showToast('Saved to Vault');
+          }
+          return;
+        }
+        const speakBtn = e.target.closest('[data-speak-msg]');
+        if (speakBtn) {
+          const msg = room.messages.find(m => m.id === speakBtn.dataset.speakMsg);
+          if (msg) speakText(msg.text);
+          return;
+        }
+        const pubBtn = e.target.closest('[data-publish-msg]');
+        if (pubBtn) {
+          const msg = room.messages.find(m => m.id === pubBtn.dataset.publishMsg);
+          openPublishModal(msg ? msg.text : '');
+          return;
+        }
+        const appRender = e.target.closest('[data-approve-render]');
+        if (appRender) {
+          const card = room.messages.find(m => m.id === appRender.dataset.approveRender);
+          if (card) { card.resolved = true; card.resolvedText = 'Approved for Render ✓'; }
+          saveState();
+          renderMessages();
+          openRenderModal();
+          return;
+        }
+        const showRev = e.target.closest('[data-show-revise]');
+        if (showRev) {
+          const box = document.getElementById('revise-box-' + showRev.dataset.showRevise);
+          if (box) { box.classList.remove('hidden'); document.getElementById('revise-input-' + showRev.dataset.showRevise).focus(); }
+          return;
+        }
+        const subRev = e.target.closest('[data-submit-revise]');
+        if (subRev) {
+          const cardId = subRev.dataset.submitRevise;
+          const inp = document.getElementById('revise-input-' + cardId);
+          const note = inp ? inp.value.trim() : '';
+          if (!note) return;
+          const card = room.messages.find(m => m.id === cardId);
+          if (card) { card.resolved = true; card.resolvedText = 'Revision Requested'; }
+          saveState();
+          renderMessages();
+          runSquad(`Revision requested by user: ${note}`, ['director', 'checker']);
+          return;
+        }
+        const dismissBtn = e.target.closest('[data-dismiss-approval]');
+        if (dismissBtn) {
+          const card = room.messages.find(m => m.id === dismissBtn.dataset.dismissApproval);
+          if (card) { card.resolved = true; card.resolvedText = 'Dismissed'; }
+          saveState();
+          renderMessages();
         }
       });
 
-      // Clear & Export chat
+      // Clear & Export room chat
       document.getElementById('btnClearChat').addEventListener('click', () => {
         if (isRunning && abortController) abortController.abort();
-        state.messages = [DEFAULT_STATE.messages[0]];
+        const room = getCurrentRoom();
+        room.messages = [makeWelcomeMsg(room.name, room.description)];
         saveState();
         renderMessages();
-        showToast('Chat cleared');
+        showToast(`Cleared #${room.name}`);
       });
 
       document.getElementById('btnExportChat').addEventListener('click', () => {
-        const md = state.messages.map(m => `### ${m.senderName} (${m.timestamp || ''})\n${m.text}`).join('\n\n---\n\n');
+        const room = getCurrentRoom();
+        const md = room.messages
+          .filter(m => m.senderType !== 'approval')
+          .map(m => `### ${m.senderName} (${m.timestamp || ''})\n${m.text}`)
+          .join('\n\n---\n\n');
         copyText(md);
       });
 
@@ -1083,6 +2428,7 @@
         document.getElementById('botNameInput').value = bot ? bot.name : '';
         document.getElementById('botRoleInput').value = bot ? bot.role : '';
         document.getElementById('botColorInput').value = bot ? bot.color : 'cyan';
+        document.getElementById('botModelInput').value = bot ? (bot.model || '') : '';
         document.getElementById('botPromptInput').value = bot ? bot.systemPrompt : '';
         botModal.classList.remove('hidden');
       }
@@ -1098,15 +2444,16 @@
         const name = document.getElementById('botNameInput').value.trim();
         const role = document.getElementById('botRoleInput').value.trim();
         const color = document.getElementById('botColorInput').value;
+        const model = document.getElementById('botModelInput').value.trim();
         const systemPrompt = document.getElementById('botPromptInput').value.trim();
         if (!name || !role || !systemPrompt) return;
 
         if (id) {
           const idx = state.bots.findIndex(b => b.id === id);
-          if (idx !== -1) state.bots[idx] = { ...state.bots[idx], name, role, color, systemPrompt };
+          if (idx !== -1) state.bots[idx] = { ...state.bots[idx], name, role, color, model, systemPrompt };
           showToast('Bot updated');
         } else {
-          state.bots.push({ id: 'bot-' + Date.now(), name, role, color, active: true, systemPrompt });
+          state.bots.push({ id: 'bot-' + Date.now(), name, role, color, model, active: true, systemPrompt });
           showToast('Bot added to squad');
         }
         saveState();
@@ -1194,34 +2541,413 @@
           geminiModel: document.getElementById('geminiModelInput').value.trim() || 'gemini-2.5-flash',
           ghRepo: document.getElementById('ghRepoInput').value.trim(),
           ghWorkflow: document.getElementById('ghWorkflowInput').value.trim(),
-          ghToken: document.getElementById('ghTokenInput').value.trim()
+          ghToken: document.getElementById('ghTokenInput').value.trim(),
+          ghSyncPath: document.getElementById('ghSyncPathInput').value.trim() || 'maskos_sync.json',
+          webhookUrl: document.getElementById('webhookUrlInput').value.trim()
         };
         saveState();
         renderHeader();
         showToast('Settings saved');
       });
 
-      // Render Modal & GitHub Actions Dispatch
-      const renderModal = document.getElementById('renderModal');
-      document.getElementById('btnQuickRender').addEventListener('click', () => {
-        const botMsgs = state.messages.filter(m => m.senderType === 'bot' && !m.typing);
-        const directorMsg = [...botMsgs].reverse().find(m => m.botId === 'director');
-        const userMsgs = state.messages.filter(m => m.senderType === 'user');
-        const lastPrompt = userMsgs.length ? userMsgs[userMsgs.length - 1].text : '';
-        const autoTitle = lastPrompt ? lastPrompt.slice(0, 64) : 'Your Life as Doctor Doom';
-        const payload = directorMsg
-          ? directorMsg.text
-          : (botMsgs.length
-              ? botMsgs.slice(-4).map(m => `[${m.senderName}]\n${m.text}`).join('\n\n---\n\n')
-              : 'Run a squad prompt first (e.g., "60s Doctor Doom opener") to generate a render package.');
-        document.getElementById('renderTitleInput').value = autoTitle;
-        document.getElementById('renderPayloadText').value = payload;
-        document.getElementById('renderStatusMsg').classList.add('hidden');
-        renderModal.classList.remove('hidden');
+      // Saved Vault CRUD
+      document.querySelectorAll('.vault-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vaultFilter = btn.dataset.vaultFilter;
+          saveState();
+          renderVault();
+        });
       });
-      document.getElementById('btnCloseRenderModal').addEventListener('click', () => renderModal.classList.add('hidden'));
-      document.getElementById('btnCopyRenderPayload').addEventListener('click', () => {
-        copyText(document.getElementById('renderPayloadText').value);
+
+      document.getElementById('btnVaultPickImg').addEventListener('click', () => {
+        document.getElementById('vaultImageInput').click();
+      });
+
+      document.getElementById('vaultImageInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          pendingVaultImage = await resizeImageFile(file, 900);
+          document.getElementById('vaultImgLabel').textContent = file.name.slice(0, 22);
+          document.getElementById('vaultTypeInput').value = 'asset';
+        } catch (err) {
+          showToast('Could not read image');
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('vaultForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('vaultTitleInput').value.trim();
+        const type = document.getElementById('vaultTypeInput').value;
+        const content = document.getElementById('vaultContentInput').value.trim();
+        if (!title) return;
+        state.vault.unshift({
+          id: 'v-' + Date.now(),
+          type,
+          title,
+          content,
+          imageData: pendingVaultImage || '',
+          createdAt: getNowTime()
+        });
+        pendingVaultImage = '';
+        document.getElementById('vaultTitleInput').value = '';
+        document.getElementById('vaultContentInput').value = '';
+        document.getElementById('vaultImgLabel').textContent = 'Attach Image (Optional)';
+        saveState();
+        renderVault();
+        renderNav();
+        showToast('Added to Saved Vault');
+      });
+
+      document.getElementById('vaultList').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-delete-vault]');
+        if (del) {
+          state.vault = state.vault.filter(v => v.id !== del.dataset.deleteVault);
+          saveState();
+          renderVault();
+          renderNav();
+          showToast('Removed from Vault');
+          return;
+        }
+        const cp = e.target.closest('[data-copy-vault]');
+        if (cp) {
+          const item = state.vault.find(v => v.id === cp.dataset.copyVault);
+          if (item) copyText(item.content || item.title);
+          return;
+        }
+        const snd = e.target.closest('[data-send-vault]');
+        if (snd) {
+          const item = state.vault.find(v => v.id === snd.dataset.sendVault);
+          if (!item) return;
+          if (item.imageData) {
+            pendingAttachments.push({ kind: 'image', name: item.title + '.jpg', mimeType: 'image/jpeg', dataUrl: item.imageData });
+            renderPendingAttachments();
+          }
+          if (item.content) {
+            chatInput.value = (chatInput.value ? chatInput.value + '\n' : '') + item.content;
+          }
+          state.tab = 'chat';
+          saveState();
+          renderNav();
+          showToast('Loaded into Chat composer');
+        }
+      });
+
+      // GitHub Cloud Sync (Push & Pull — never uploads API keys or tokens)
+      function utf8ToBase64(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+      function base64ToUtf8(b64) {
+        return decodeURIComponent(escape(atob(b64.replace(/\n/g, ''))));
+      }
+      function setSyncStatus(msg, tone) {
+        const el = document.getElementById('syncStatusMsg');
+        el.textContent = msg;
+        const styles = {
+          info: 'bg-blue-500/15 border-blue-500/40 text-blue-200',
+          ok: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200',
+          err: 'bg-red-500/15 border-red-500/40 text-red-200',
+          warn: 'bg-amber-500/15 border-amber-500/40 text-amber-200'
+        };
+        el.className = 'text-xs rounded-xl px-3 py-2 border ' + (styles[tone] || styles.info);
+        el.classList.remove('hidden');
+      }
+
+      async function pushGitHubSync() {
+        const ghRepo = (document.getElementById('ghRepoInput').value || state.settings.ghRepo || '').trim();
+        const ghToken = (document.getElementById('ghTokenInput').value || state.settings.ghToken || '').trim();
+        const syncPath = (document.getElementById('ghSyncPathInput').value || state.settings.ghSyncPath || 'maskos_sync.json').trim();
+        if (!ghRepo || !ghToken) {
+          setSyncStatus('Add your GitHub repo and token in API & Render first.', 'warn');
+          showToast('Add GitHub repo & token in Settings first');
+          return;
+        }
+        setSyncStatus('Pushing studio backup to GitHub...', 'info');
+        try {
+          const url = `https://api.github.com/repos/${ghRepo}/contents/${syncPath}`;
+          let sha = undefined;
+          const getRes = await fetch(url, {
+            headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + ghToken }
+          });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          }
+          // Strip all secrets before uploading
+          const safePayload = {
+            version: 3,
+            syncedAt: new Date().toISOString(),
+            autoRelay: state.autoRelay,
+            approvalGate: state.approvalGate,
+            webSearch: state.webSearch,
+            rooms: state.rooms,
+            bots: state.bots,
+            memories: state.memories,
+            vault: state.vault,
+            playbooks: state.playbooks,
+            episodes: state.episodes,
+            routines: state.routines
+          };
+          const putRes = await fetch(url, {
+            method: 'PUT',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': 'Bearer ' + ghToken,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: 'MaskOS Cloud Sync backup',
+              content: utf8ToBase64(JSON.stringify(safePayload, null, 2)),
+              ...(sha ? { sha } : {})
+            })
+          });
+          if (!putRes.ok) {
+            const errTxt = await putRes.text();
+            throw new Error(`GitHub HTTP ${putRes.status}: ${errTxt.slice(0, 120)}`);
+          }
+          state.lastSyncedAt = getNowTime();
+          saveState();
+          document.getElementById('syncLastTime').textContent = 'Synced ' + state.lastSyncedAt;
+          setSyncStatus(`Backed up to ${ghRepo}/${syncPath} (keys excluded).`, 'ok');
+          showToast('Synced to GitHub ✓');
+        } catch (err) {
+          setSyncStatus('Push failed: ' + err.message, 'err');
+          showToast('Sync push failed');
+        }
+      }
+
+      async function pullGitHubSync() {
+        const ghRepo = (document.getElementById('ghRepoInput').value || state.settings.ghRepo || '').trim();
+        const ghToken = (document.getElementById('ghTokenInput').value || state.settings.ghToken || '').trim();
+        const syncPath = (document.getElementById('ghSyncPathInput').value || state.settings.ghSyncPath || 'maskos_sync.json').trim();
+        if (!ghRepo || !ghToken) {
+          setSyncStatus('Add your GitHub repo and token in API & Render first.', 'warn');
+          return;
+        }
+        setSyncStatus('Pulling studio backup from GitHub...', 'info');
+        try {
+          const url = `https://api.github.com/repos/${ghRepo}/contents/${syncPath}`;
+          const res = await fetch(url, {
+            headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + ghToken }
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`GitHub HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+          }
+          const data = await res.json();
+          const parsed = JSON.parse(base64ToUtf8(data.content || ''));
+          if (Array.isArray(parsed.rooms) && parsed.rooms.length) state.rooms = parsed.rooms;
+          if (Array.isArray(parsed.bots) && parsed.bots.length) state.bots = parsed.bots;
+          if (Array.isArray(parsed.memories)) state.memories = parsed.memories;
+          if (Array.isArray(parsed.vault)) state.vault = parsed.vault;
+          if (Array.isArray(parsed.playbooks)) state.playbooks = parsed.playbooks;
+          if (Array.isArray(parsed.episodes)) state.episodes = parsed.episodes;
+          if (Array.isArray(parsed.routines)) state.routines = parsed.routines;
+          if (typeof parsed.autoRelay === 'boolean') state.autoRelay = parsed.autoRelay;
+          if (typeof parsed.approvalGate === 'boolean') state.approvalGate = parsed.approvalGate;
+          if (typeof parsed.webSearch === 'boolean') state.webSearch = parsed.webSearch;
+          state.activeRoomId = state.rooms[0].id;
+          state.lastSyncedAt = getNowTime();
+          saveState();
+          renderAll();
+          setSyncStatus(`Restored rooms, bots, memory & vault from ${ghRepo}/${syncPath}!`, 'ok');
+          showToast('Restored from GitHub ✓');
+        } catch (err) {
+          setSyncStatus('Pull failed: ' + err.message, 'err');
+          showToast('Sync pull failed');
+        }
+      }
+
+      document.getElementById('btnSyncPush').addEventListener('click', pushGitHubSync);
+      document.getElementById('btnSyncPull').addEventListener('click', pullGitHubSync);
+      document.getElementById('btnHeaderSync').addEventListener('click', pushGitHubSync);
+
+      // Voice Talk-Back Toggle
+      document.getElementById('btnToggleVoiceOut').addEventListener('click', () => {
+        state.voiceOut = !state.voiceOut;
+        if (!state.voiceOut && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        saveState();
+        renderChatControls();
+        showToast(state.voiceOut ? 'Voice Talk-Back ON' : 'Voice Talk-Back OFF');
+      });
+
+      // Test Webhook Alert
+      document.getElementById('btnTestWebhook').addEventListener('click', async () => {
+        state.settings.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
+        if (!state.settings.webhookUrl) { showToast('Paste a Discord webhook URL first'); return; }
+        showToast('Sending test alert...');
+        const ok = await sendWebhookAlert('🎬 MaskOS v4 test ping — Render alerts are connected!');
+        showToast(ok ? 'Test alert sent ✓' : 'Alert sent (or blocked by webhook CORS)');
+      });
+
+      // Playbooks Modal & CRUD
+      const playbookModal = document.getElementById('playbookModal');
+      document.getElementById('btnOpenPlaybooks').addEventListener('click', () => {
+        renderPlaybooks();
+        playbookModal.classList.remove('hidden');
+      });
+      document.getElementById('btnClosePlaybookModal').addEventListener('click', () => playbookModal.classList.add('hidden'));
+
+      document.getElementById('playbooksList').addEventListener('click', (e) => {
+        const runBtn = e.target.closest('[data-run-pb]');
+        if (runBtn) {
+          const pb = state.playbooks.find(x => x.id === runBtn.dataset.runPb);
+          if (!pb) return;
+          const topic = (document.getElementById('playbookTopicInput').value || 'Doctor Doom').trim();
+          const prompt = pb.prompt.replace(/\{TOPIC\}/gi, topic);
+          playbookModal.classList.add('hidden');
+          state.tab = 'chat';
+          saveState();
+          renderNav();
+          runSquad(prompt);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-pb]');
+        if (delBtn) {
+          state.playbooks = state.playbooks.filter(x => x.id !== delBtn.dataset.delPb);
+          saveState();
+          renderPlaybooks();
+          showToast('Playbook removed');
+        }
+      });
+
+      document.getElementById('playbookForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('pbNameInput').value.trim();
+        const prompt = document.getElementById('pbPromptInput').value.trim();
+        if (!name || !prompt) return;
+        state.playbooks.unshift({ id: 'pb-' + Date.now(), name, tag: 'Custom', prompt });
+        document.getElementById('pbNameInput').value = '';
+        document.getElementById('pbPromptInput').value = '';
+        saveState();
+        renderPlaybooks();
+        showToast('Playbook saved');
+      });
+
+      // Studio Sub-Tabs (Board vs Routines)
+      document.querySelectorAll('.studio-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.studioSubTab = btn.dataset.studioSub;
+          saveState();
+          renderStudio();
+        });
+      });
+
+      // Episode Production Board CRUD
+      document.getElementById('episodeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('epTitleInput').value.trim();
+        const channel = document.getElementById('epChannelInput').value;
+        const stage = document.getElementById('epStageInput').value;
+        if (!title) return;
+        state.episodes.unshift({ id: 'ep-' + Date.now(), title, channel, stage });
+        document.getElementById('epTitleInput').value = '';
+        saveState();
+        renderStudio();
+        renderNav();
+        showToast('Added to Production Board');
+      });
+
+      document.getElementById('episodeBoardGrid').addEventListener('click', (e) => {
+        const mv = e.target.closest('[data-move-ep]');
+        if (mv) {
+          const ep = state.episodes.find(x => x.id === mv.dataset.moveEp);
+          if (!ep) return;
+          const idx = STAGES.findIndex(s => s.key === ep.stage);
+          const next = idx + Number(mv.dataset.dir);
+          if (next >= 0 && next < STAGES.length) {
+            ep.stage = STAGES[next].key;
+            saveState();
+            renderStudio();
+            showToast(`Moved to ${STAGES[next].label}`);
+          }
+          return;
+        }
+        const ch = e.target.closest('[data-chat-ep]');
+        if (ch) {
+          const ep = state.episodes.find(x => x.id === ch.dataset.chatEp);
+          if (!ep) return;
+          state.tab = 'chat';
+          saveState();
+          renderNav();
+          runSquad(`Scout & write a 60-second opener for ${ep.title}`);
+          return;
+        }
+        const del = e.target.closest('[data-del-ep]');
+        if (del) {
+          state.episodes = state.episodes.filter(x => x.id !== del.dataset.delEp);
+          saveState();
+          renderStudio();
+          renderNav();
+          showToast('Episode removed');
+        }
+      });
+
+      // Scheduled Routines CRUD & Execution
+      document.getElementById('routineForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('rtNameInput').value.trim();
+        const sel = document.getElementById('rtCronInput');
+        const cron = sel.value;
+        const cronLabel = sel.options[sel.selectedIndex].text;
+        const prompt = document.getElementById('rtPromptInput').value.trim();
+        const workflow = document.getElementById('rtWorkflowInput').value.trim();
+        if (!name || !prompt) return;
+        state.routines.unshift({ id: 'rt-' + Date.now(), name, cron, cronLabel, workflow, prompt, enabled: true, lastRun: '' });
+        document.getElementById('rtNameInput').value = '';
+        document.getElementById('rtPromptInput').value = '';
+        document.getElementById('rtWorkflowInput').value = '';
+        saveState();
+        renderStudio();
+        showToast('Routine saved');
+      });
+
+      document.getElementById('routinesList').addEventListener('click', (e) => {
+        const runBtn = e.target.closest('[data-run-rt]');
+        if (runBtn) {
+          const rt = state.routines.find(x => x.id === runBtn.dataset.runRt);
+          if (!rt) return;
+          rt.lastRun = getNowTime();
+          state.tab = 'chat';
+          saveState();
+          renderStudio();
+          renderNav();
+          runSquad(`[Routine: ${rt.name}] ${rt.prompt}`);
+          return;
+        }
+        const ymlBtn = e.target.closest('[data-copy-yml]');
+        if (ymlBtn) {
+          const rt = state.routines.find(x => x.id === ymlBtn.dataset.copyYml);
+          if (!rt) return;
+          const yml = `name: ${rt.name}\non:\n  schedule:\n    - cron: '${rt.cron}'\n  workflow_dispatch:\njobs:\n  run-routine:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Run MaskOS Routine\n        run: echo "Running ${rt.name}"\n`;
+          copyText(yml);
+          showToast('Copied GitHub Actions cron .yml');
+          return;
+        }
+        const togBtn = e.target.closest('[data-toggle-rt]');
+        if (togBtn) {
+          const rt = state.routines.find(x => x.id === togBtn.dataset.toggleRt);
+          if (rt) { rt.enabled = !rt.enabled; saveState(); renderStudio(); }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-rt]');
+        if (delBtn) {
+          state.routines = state.routines.filter(x => x.id !== delBtn.dataset.delRt);
+          saveState();
+          renderStudio();
+          showToast('Routine removed');
+        }
+      });
+
+      // Render Modal buttons
+      document.getElementById('btnQuickRender').addEventListener('click', openRenderModal);
+      document.getElementById('headerRenderPill').addEventListener('click', openRenderModal);
+      document.getElementById('btnCloseRenderModal').addEventListener('click', () => document.getElementById('renderModal').classList.add('hidden'));
+      document.getElementById('btnCopyRenderPayload').addEventListener('click', () => copyText(document.getElementById('renderPayloadText').value));
+      document.getElementById('btnRefreshRun').addEventListener('click', () => {
+        showToast('Checking GitHub Actions...');
+        pollLatestRenderRun();
       });
 
       document.getElementById('btnDispatchGitHub').addEventListener('click', async () => {
@@ -1254,16 +2980,56 @@
           });
           if (res.status === 204 || res.ok) {
             const actionsUrl = `https://github.com/${ghRepo}/actions`;
-            statusEl.innerHTML = `Dispatched to <strong>${escapeHtml(ghRepo)}</strong> (${escapeHtml(ghWorkflow)}) with your title &amp; script! <a href="${actionsUrl}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-white ml-1">Open GitHub Actions →</a>`;
+            statusEl.innerHTML = `Dispatched to <strong>${escapeHtml(ghRepo)}</strong>! Tracking live progress above... <a href="${actionsUrl}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-white ml-1">Open GitHub →</a>`;
             statusEl.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-500/15 border-emerald-500/40 text-emerald-200';
+            setTrackerSteps('queued');
+            updateHeaderPill(true, 'Queued...', false);
+            setTimeout(startPolling, 3500);
           } else {
             const err = await res.text();
-            throw new Error(`GitHub HTTP ${res.status}: ${err.slice(0, 120)}`);
+            throw new Error(`GitHub HTTP ${res.status}: ${err.slice(0, 140)}`);
           }
         } catch (err) {
           statusEl.textContent = 'Dispatch failed: ' + err.message;
           statusEl.className = 'text-xs rounded-xl px-3 py-2 border bg-red-500/15 border-red-500/40 text-red-200';
         }
+      });
+
+      // Publish Kit Modal listeners
+      document.getElementById('btnClosePublishModal').addEventListener('click', () => document.getElementById('publishModal').classList.add('hidden'));
+      document.getElementById('pubTitleInput').addEventListener('input', updatePubTitleCounter);
+      document.getElementById('btnCopyPublishAll').addEventListener('click', () => {
+        const pack = `TITLE:\n${document.getElementById('pubTitleInput').value}\n\nDESCRIPTION:\n${document.getElementById('pubDescInput').value}\n\nPINNED COMMENT:\n${document.getElementById('pubPinnedInput').value}\n\nTAGS:\n${document.getElementById('pubTagsInput').value}`;
+        copyText(pack);
+        showToast('Copied full YouTube Publish Kit ✓');
+      });
+
+      // Global Search Modal listeners
+      const searchModal = document.getElementById('searchModal');
+      const searchInput = document.getElementById('globalSearchInput');
+      document.getElementById('btnOpenSearch').addEventListener('click', () => {
+        searchInput.value = '';
+        runGlobalSearch('');
+        searchModal.classList.remove('hidden');
+        setTimeout(() => searchInput.focus(), 50);
+      });
+      document.getElementById('btnCloseSearchModal').addEventListener('click', () => searchModal.classList.add('hidden'));
+      searchInput.addEventListener('input', (e) => runGlobalSearch(e.target.value));
+      document.getElementById('globalSearchResults').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-search-action]');
+        if (!btn) return;
+        const act = btn.dataset.searchAction;
+        const tid = btn.dataset.searchTarget;
+        if (act === 'room') {
+          state.activeRoomId = tid;
+          state.tab = 'chat';
+        } else {
+          state.tab = tid;
+        }
+        searchModal.classList.add('hidden');
+        saveState();
+        renderNav();
+        renderMessages();
       });
 
       renderAll();
