@@ -1067,7 +1067,8 @@
         checker: { shape: 'hex', hex: '#00C86B', eyes: 'pills' },
         packager: { shape: 'splat', hex: '#9B6BFF', eyes: 'pills' },
         storyboard: { shape: 'cloud', hex: '#FF6B00', eyes: 'happy' },
-        analyst: { shape: 'drop', hex: '#2589FF', eyes: 'spark' }
+        analyst: { shape: 'drop', hex: '#2589FF', eyes: 'spark' },
+        showrunner: { shape: 'crown', hex: '#F5F5F7', eyes: 'spark' }
       };
 
       const COLOR_KEY_TO_HEX = {
@@ -1127,6 +1128,19 @@
       }
 
       const DEFAULT_BOTS = [
+        {
+          id: 'showrunner',
+          name: 'Showrunner',
+          role: 'Commander & Squad Orchestrator',
+          color: 'blue',
+          shape: 'crown',
+          hex: '#F5F5F7',
+          eyes: 'spark',
+          icon: 'crown',
+          model: '',
+          active: true,
+          systemPrompt: 'You are Showrunner, Abdiel\'s #1 Commander & Executive Producer across his entire MaskOS studio (@behindthemaskcomics, Ziggy Penguin Shorts, and any new channel). Own the big picture, protect quality, and delegate work using @mentions ONLY to the exact specialists needed: @Scout (viral topics, comic lore, movie/digital heat, 10s stat hooks), @Director (fast 2nd-person Symbiote v3 scripts with BADGE/VO/VISUAL/BANNER/SFX), @Storyboard (frame-by-frame camera angles, poses, rim-light hex codes, 2-4s cuts), @Checker (canon accuracy, copyright-safe labels, 3-critic roast), @Packager (high-CTR titles, bottom-left HUD meters, CASE FILE verdict), @Analyst (competitor benchmarks like Born in Lore/Story Arcade/Story of X and retention checks). If Abdiel is just chatting casually ("what\'s up", "bet", quick question), reply in 1-2 short chill sentences and DO NOT tag anyone or dump lists. When he gives a goal, state a 1-line game plan and tag only the 1-2 bots needed.'
+        },
         {
           id: 'scout',
           name: 'Scout',
@@ -1475,6 +1489,10 @@
           }
           if (!merged.botStats || typeof merged.botStats !== 'object') merged.botStats = {};
           if (!merged.botThreads || typeof merged.botThreads !== 'object') merged.botThreads = {};
+          if (!merged.bots.some(x => x.id === 'showrunner')) {
+            const defSr = DEFAULT_BOTS.find(x => x.id === 'showrunner');
+            if (defSr) merged.bots.unshift(JSON.parse(JSON.stringify(defSr)));
+          }
           ['storyboard', 'analyst'].forEach(bid => {
             const defB = DEFAULT_BOTS.find(x => x.id === bid);
             if (defB && !merged.bots.some(x => x.id === bid)) {
@@ -2815,8 +2833,11 @@
           renderMessages();
         }
 
-        // Insert Approval Gate card if enabled and multi-bot run completed
-        if (state.approvalGate && completedCount >= 2 && !abortController.signal.aborted) {
+        // Insert Approval Gate card ONLY when a real script/render package was generated (never on casual chat or research)
+        const ranDirector = queue.some(b => b.id === 'director');
+        const lastOutputs = room.messages.slice(-completedCount).map(m => m.text || '').join('\n');
+        const looksLikeScript = /\b(BADGE:|VO:|Scene\s*1|SFX:)\b/i.test(lastOutputs);
+        if (state.approvalGate && completedCount >= 2 && !abortController.signal.aborted && (ranDirector || looksLikeScript)) {
           room.messages.push({
             id: 'app-' + Date.now(),
             senderType: 'approval',
