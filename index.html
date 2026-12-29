@@ -257,6 +257,9 @@
               <button id="btnPlusRender" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-neutral-100 hover:bg-white/10 transition text-left">
                 <i data-lucide="clapperboard" class="w-4 h-4 text-purple-300"></i> Render Video
               </button>
+              <button id="btnPlusTeach" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-neutral-100 hover:bg-white/10 transition text-left">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-cyan-300"></i> Teach from Reference
+              </button>
             </div>
 
             <div class="flex-1 flex items-end gap-1 rounded-[26px] bg-[#19191C] border border-white/[0.09] focus-within:border-white/25 px-2 py-1.5 transition">
@@ -304,9 +307,14 @@
       <!-- VIEW: SHARED MEMORY -->
       <section id="view-memory" class="tab-view hidden flex-1 overflow-y-auto p-4 sm:p-6">
         <div class="max-w-3xl mx-auto space-y-4">
-          <div>
-            <h2 class="text-lg font-bold text-white">Shared Memory &amp; Brand Kit</h2>
-            <p class="text-xs text-gray-400">Channel brand rules and shared facts automatically injected into every bot's brain across all rooms.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-white">Shared Memory &amp; Brand Kit</h2>
+              <p class="text-xs text-gray-400">Channel brand rules and shared facts automatically injected into every bot's brain across all rooms.</p>
+            </div>
+            <button id="btnOpenTeachFromMemory" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-black hover:bg-neutral-200 transition">
+              <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Teach from Reference
+            </button>
           </div>
 
           <div class="rounded-2xl bg-surface border border-borderdark p-4 space-y-3">
@@ -919,6 +927,82 @@
     </form>
   </div>
 
+  <!-- Modal: Teach Studio (Analyze Reference Video / Images / Script -> Save to Squad Memory) -->
+  <div id="teachModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-[28px] bg-[#161618] border border-white/[0.09] p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white leading-tight">Teach Studio</h3>
+            <p class="text-[11px] text-neutral-400">Drop a video, screenshots, or script so your squad learns the exact style.</p>
+          </div>
+        </div>
+        <button id="btnCloseTeachModal" type="button" class="w-8 h-8 rounded-full bg-white/[0.06] text-neutral-300 hover:text-white flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <label for="teachTitleInput" class="block text-[11px] font-semibold text-neutral-400">Reference Name</label>
+        <input id="teachTitleInput" type="text" placeholder="e.g., Symbiote v3 Style or Born in Lore Ghost" class="w-full rounded-xl bg-[#222225] border border-white/[0.08] px-3 py-2 text-xs text-white focus:border-white/30 focus:outline-none" />
+      </div>
+
+      <!-- Drop / Pick Reference Video or Images -->
+      <div class="grid grid-cols-2 gap-2">
+        <input id="teachVideoInput" type="file" accept="video/*" class="hidden" />
+        <button id="btnTeachPickVideo" type="button" class="flex flex-col items-center justify-center gap-1.5 py-3.5 px-2 rounded-2xl bg-[#1E1E22] border border-dashed border-white/15 hover:border-cyan-400/50 hover:bg-cyan-500/5 text-neutral-200 transition">
+          <i data-lucide="film" class="w-5 h-5 text-cyan-300"></i>
+          <span class="text-xs font-semibold">Upload Video</span>
+          <span class="text-[10px] text-neutral-500">Auto-snaps 6 frames</span>
+        </button>
+        <input id="teachImgInput" type="file" accept="image/*" multiple class="hidden" />
+        <button id="btnTeachPickImgs" type="button" class="flex flex-col items-center justify-center gap-1.5 py-3.5 px-2 rounded-2xl bg-[#1E1E22] border border-dashed border-white/15 hover:border-purple-400/50 hover:bg-purple-500/5 text-neutral-200 transition">
+          <i data-lucide="image-plus" class="w-5 h-5 text-purple-300"></i>
+          <span class="text-xs font-semibold">Add Screenshots</span>
+          <span class="text-[10px] text-neutral-500">Up to 6 frames</span>
+        </button>
+      </div>
+
+      <!-- Extracted Frame Strip -->
+      <div id="teachFramesWrap" class="hidden space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span id="teachFramesCount" class="text-[11px] font-semibold text-neutral-400">0 frames ready</span>
+          <button id="btnTeachClearFrames" type="button" class="text-[11px] text-neutral-500 hover:text-red-400">Clear</button>
+        </div>
+        <div id="teachFramesStrip" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="teachNotesInput" class="block text-[11px] font-semibold text-neutral-400">Reference Script, URL, or Notes (optional)</label>
+        <textarea id="teachNotesInput" rows="2" placeholder="Paste a link, transcript, or what you love about this video..." class="w-full rounded-xl bg-[#222225] border border-white/[0.08] px-3 py-2 text-xs text-white focus:border-white/30 focus:outline-none resize-none"></textarea>
+      </div>
+
+      <button id="btnTeachAnalyze" type="button" class="w-full py-2.5 rounded-full text-xs font-bold bg-white text-black hover:bg-neutral-200 transition flex items-center justify-center gap-2">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Analyze &amp; Extract Style Bible</span>
+      </button>
+
+      <!-- Result Box -->
+      <div id="teachResultWrap" class="hidden space-y-2.5 pt-2 border-t border-white/[0.08]">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Learned Style Bible</span>
+          <span id="teachModelTag" class="text-[10px] font-mono text-neutral-500"></span>
+        </div>
+        <textarea id="teachResultText" rows="7" class="w-full rounded-xl bg-[#0D0D10] border border-white/[0.09] p-3 text-xs text-neutral-200 font-mono leading-relaxed focus:border-white/30 focus:outline-none"></textarea>
+        <label class="inline-flex items-center gap-2 text-xs text-neutral-300 cursor-pointer select-none">
+          <input id="teachAlsoPlaybook" type="checkbox" checked class="accent-white rounded" />
+          <span>Also save as a one-tap Playbook</span>
+        </label>
+        <button id="btnTeachSaveMemory" type="button" class="w-full py-2.5 rounded-full text-xs font-bold bg-emerald-400 text-black hover:bg-emerald-300 transition">
+          Teach Whole Squad (Save to Shared Memory)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
     <div id="toastInner" class="px-4 py-2 rounded-full bg-elevated border border-ambermask/50 text-xs font-semibold text-white shadow-xl"></div>
@@ -981,7 +1065,9 @@
         scout: { shape: 'star4', hex: '#00C7B7', eyes: 'pills' },
         director: { shape: 'squircle', hex: '#FFA600', eyes: 'pills' },
         checker: { shape: 'hex', hex: '#00C86B', eyes: 'pills' },
-        packager: { shape: 'splat', hex: '#9B6BFF', eyes: 'pills' }
+        packager: { shape: 'splat', hex: '#9B6BFF', eyes: 'pills' },
+        storyboard: { shape: 'cloud', hex: '#FF6B00', eyes: 'happy' },
+        analyst: { shape: 'drop', hex: '#2589FF', eyes: 'spark' }
       };
 
       const COLOR_KEY_TO_HEX = {
@@ -1052,7 +1138,7 @@
           icon: 'radar',
           model: '',
           active: true,
-          systemPrompt: 'You are Scout, the Viral Topic & Comic Lore Researcher for @behindthemaskcomics. Give concise, high-impact briefs: (1) why the character is trending, (2) 1 shocking countable stat for a 10-second hook, and (3) 5 chronological beats (Day 1 -> Peak Power -> The Catch). Keep responses punchy and structured so Director can script immediately.'
+          systemPrompt: 'You are Scout, the Viral Topic, Competitor & Comic Lore Researcher for @behindthemaskcomics. When asked to research what is viral or analyze competitors, benchmark against breakout 2nd-person animated channels like Born in Lore (73.5K subs, 1.2M avg views, 6.9M-view Ghost in 13 min), Story Arcade, Story of X, and Before the Boss Fight. Spot characters with (a) massive nostalgia, (b) identity/power fantasy, and (c) active movie/digital heat (e.g., Clayface Dec 2026 digital wave, Avengers: Doomsday/Doctor Doom, Symbiote Spider-Man). For video briefs, deliver: (1) Why viral now + competitor outlier gap, (2) 1 shocking countable stat for the 10s hook, (3) Split-screen binary dilemma (e.g. POWER? vs RIP IT OFF?), and (4) 5 chronological beats (Day 1 -> Gift -> Peak Power -> The Catch -> Not In Control).'
         },
         {
           id: 'director',
@@ -1065,7 +1151,7 @@
           icon: 'clapperboard',
           model: '',
           active: true,
-          systemPrompt: 'You are Director, the Script & Scene Director for @behindthemaskcomics. Turn Scout\'s brief into a fast-paced 60-second second-person ("You...") script for bold-outline 2D cartoon animation. Format 5-6 numbered scenes with BADGE (top-left time/place), VO (short punchy lines), VISUAL (pose/rim-light/speedlines), BANNER (1-3 word comic callout), and SFX.'
+          systemPrompt: 'You are Director, the Script & Scene Director for @behindthemaskcomics. Write fast-paced 2nd-person ("You...") scripts matching the locked Symbiote v3 16:9 bold-outline 2D vector style: deep navy/obsidian bg (#080B14), thick black ink outlines, flat-cel shading + colored rim-lights (cyan/amber/red), radial comic speedlines, night cityscapes w/ glowing amber windows, and 2-4s cuts. Every scene MUST include: BADGE (top-left skewed time/place tag like 3:14 AM, DAY 1, DAY 1 — BATTLEWORLD, NEW YORK, MORNING), VO (short punchy present-tense lines, ~155 WPM, hook in <=10s), VISUAL (exact pose/framing/rim-light/split-screen red-vs-blue dilemma), BANNER (1-3 word tilted caps card like IT MOVED., IT\'S ALIVE., NOT EARTH., SHREDDED., COLD. / THEN WARM., DONE., NOT IN CONTROL.), and SFX (metal_hiss, heartbeat_boom, thwip, whoosh, bass_drop).'
         },
         {
           id: 'checker',
@@ -1092,6 +1178,32 @@
           model: '',
           active: true,
           systemPrompt: 'You are Packager, the YouTube Packaging & Retention Lead for @behindthemaskcomics. Based on the approved script, deliver: (1) 3 high-CTR "Your Life as..." titles, (2) the bottom-left live HUD meter concept tied to the hook stat, and (3) the final CASE FILE verdict stamp.'
+        },
+        {
+          id: 'storyboard',
+          name: 'Storyboard',
+          role: 'Shot-by-Shot Camera & Pose Lead',
+          color: 'amber',
+          shape: 'cloud',
+          hex: '#FF6B00',
+          eyes: 'happy',
+          icon: 'palette',
+          model: '',
+          active: true,
+          systemPrompt: 'You are Storyboard, the 2D Animation Visual & Camera Director for @behindthemaskcomics. Turn Director\'s script into an exact frame-by-frame shot sheet matching our bold-outline 2D vector style (#080B14 navy/obsidian, thick black ink outlines, cyan/amber/red rim lights, radial speedlines, glowing amber city windows). For each cut (2-4s), list: SHOT #, CAMERA (close-up/wide/split-screen), POSE & PROPS, COLORS/RIM-LIGHT HEX, BADGE/BANNER TEXT, and TRANSITION/FX.'
+        },
+        {
+          id: 'analyst',
+          name: 'Analyst',
+          role: 'Competitor, Retention & Outlier Lab',
+          color: 'blue',
+          shape: 'drop',
+          hex: '#2589FF',
+          eyes: 'spark',
+          icon: 'trending-up',
+          model: '',
+          active: true,
+          systemPrompt: 'You are Analyst, the YouTube Retention & Competitor Outlier Strategist for @behindthemaskcomics. Benchmark every topic and draft against top 2nd-person animated lore channels (Born in Lore, Story Arcade, Story of X, Before the Boss Fight). Flag any 0-10s hook drop-off risk, compare title curiosity gaps, estimate retention beats, and recommend the single highest-upside move next.'
         }
       ];
 
@@ -1104,8 +1216,14 @@
         },
         {
           id: 'mem-style',
-          title: 'Visual & Pacing DNA',
-          content: '16:9 bold-outline 2D vector cartoon style with dark ink shadows, colored rim-lights, animated speedlines, top-left time/location badges (DAY 1, 3:14 AM), and 1-3 word tilted comic callout banners (IT MOVED., NOT IN CONTROL.).',
+          title: 'Symbiote v3 Production Bible (Locked Style)',
+          content: '16:9 bold-outline 2D vector cartoon on dark obsidian/navy (#080B14) with thick black ink outlines, cyan/amber/red rim-lights, radial speedlines, glowing amber city windows, and 2-4s cuts. Open with an eerie 0-10s hook + split-screen binary choice frame (red vs blue, e.g. POWER? vs RIP IT OFF?). Use top-left time/place badges (3:14 AM, DAY 1, NEW YORK, MORNING) and tilted 1-3 word caps callout banners (IT MOVED., IT\'S ALIVE., NOT EARTH., SHREDDED., COLD./THEN WARM., THWIP!, DONE., NOT IN CONTROL.). End the opener with a chilling reversal.',
+          enabled: true
+        },
+        {
+          id: 'mem-competitors',
+          title: 'Competitor & Viral Radar (Dec 2026)',
+          content: 'Direct benchmarks: Born in Lore (73.5K subs, 1.2M avg views/vid, 6.9M Ghost in 13 Min, 1.5M Master Chief — 2nd-person POV, 10-13 min evergreen + light trendjacking), Story Arcade, Story of X, and Before the Boss Fight. Audience: 13-34 (62% US). Active heat Dec 2026: Clayface (digital release Dec 8, #1 Fandango at Home), Doctor Doom / Avengers: Doomsday buzz, and Symbiote Spider-Man power-fantasy horror.',
           enabled: true
         },
         {
@@ -1190,6 +1308,18 @@
           name: '1 Idea → 4 Pieces',
           tag: 'Multiplier',
           prompt: 'Turn "{TOPIC}" into 4 ready-to-post pieces in one shot: (1) 60s Long-Form Opener (BADGE/VO/VISUAL), (2) 30s YouTube Short/TikTok cut, (3) Community Poll + Pinned Comment, and (4) 3 High-CTR Title & Thumbnail angles.'
+        },
+        {
+          id: 'pb-symbiote-v3',
+          name: 'Symbiote v3 Full 60s Script',
+          tag: 'Locked Format',
+          prompt: 'Write a full 60-second opener for "Your Life as {TOPIC}" in our exact Symbiote v3 style: eerie 0-10s hook, split-screen red/blue dilemma (e.g. POWER? vs RIP IT OFF?), top-left time/place badges (3:14 AM, DAY 1, LOCATION, MORNING), 1-3 word tilted callout banners, exact 2-4s bold-outline 2D visuals + SFX, ending on a chilling "NOT IN CONTROL." twist.'
+        },
+        {
+          id: 'pb-comp-radar',
+          name: 'Competitor & Viral Radar',
+          tag: 'Outliers',
+          prompt: 'Analyze what is going viral right now in 2nd-person animated lore (benchmark Born in Lore, Story Arcade, Story of X, Before the Boss Fight). Give me: (1) top 5 trending comic/superhero topics with current movie/digital heat, (2) exact title + thumbnail angle for each, and (3) which ONE we should produce next for @behindthemaskcomics with a 10s stat hook.'
         },
         {
           id: 'pb-outlier',
@@ -1325,11 +1455,32 @@
           if (!merged.playbooks.some(p => p.id === 'pb-1to4')) {
             merged.playbooks.unshift(JSON.parse(JSON.stringify(DEFAULT_PLAYBOOKS[3])));
           }
+          ['pb-symbiote-v3', 'pb-comp-radar'].forEach(pbId => {
+            const defPb = DEFAULT_PLAYBOOKS.find(p => p.id === pbId);
+            if (defPb && !merged.playbooks.some(p => p.id === pbId)) {
+              merged.playbooks.unshift(JSON.parse(JSON.stringify(defPb)));
+            }
+          });
+          if (!merged.memories.some(m => m.id === 'mem-competitors')) {
+            const defComp = DEFAULT_MEMORIES.find(m => m.id === 'mem-competitors');
+            if (defComp) merged.memories.unshift(JSON.parse(JSON.stringify(defComp)));
+          }
+          const memStyleIdx = merged.memories.findIndex(m => m.id === 'mem-style');
+          const defStyle = DEFAULT_MEMORIES.find(m => m.id === 'mem-style');
+          if (memStyleIdx !== -1 && defStyle && !merged.memories[memStyleIdx].title.includes('Symbiote v3')) {
+            merged.memories[memStyleIdx] = JSON.parse(JSON.stringify(defStyle));
+          }
           if (!Array.isArray(merged.brandKits) || !merged.brandKits.length) {
             merged.brandKits = JSON.parse(JSON.stringify(DEFAULT_BRAND_KITS));
           }
           if (!merged.botStats || typeof merged.botStats !== 'object') merged.botStats = {};
           if (!merged.botThreads || typeof merged.botThreads !== 'object') merged.botThreads = {};
+          ['storyboard', 'analyst'].forEach(bid => {
+            const defB = DEFAULT_BOTS.find(x => x.id === bid);
+            if (defB && !merged.bots.some(x => x.id === bid)) {
+              merged.bots.push(JSON.parse(JSON.stringify(defB)));
+            }
+          });
           if (!Array.isArray(merged.episodes)) merged.episodes = JSON.parse(JSON.stringify(DEFAULT_EPISODES));
           if (!Array.isArray(merged.routines)) merged.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
           return merged;
@@ -3708,7 +3859,243 @@
             if (Array.isArray(parsed.routines)) state.routines = parsed.routines;
             if (!state.rooms.some(r => r.id === state.activeRoomId)) state.activeRoomId = state.rooms[0].id;
             saveState();
-            renderAll();
+            // Teach Studio: Extract key frames from video or images -> analyze with Vision AI -> save to Shared Memory
+      const teachModal = document.getElementById('teachModal');
+      let teachFrames = [];
+
+      function renderTeachFrames() {
+        const wrap = document.getElementById('teachFramesWrap');
+        const strip = document.getElementById('teachFramesStrip');
+        const count = document.getElementById('teachFramesCount');
+        if (!teachFrames.length) {
+          wrap.classList.add('hidden');
+          strip.innerHTML = '';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        count.textContent = `${teachFrames.length} frame${teachFrames.length > 1 ? 's' : ''} ready to analyze`;
+        strip.innerHTML = teachFrames.map((f, i) => `
+          <div class="relative shrink-0">
+            <img src="${f.dataUrl}" alt="Frame ${i + 1}" class="h-14 w-24 object-cover rounded-lg border border-white/15" />
+            <span class="absolute bottom-0.5 left-1 text-[9px] font-mono bg-black/75 text-white px-1 rounded">${escapeHtml(f.label || ('#' + (i + 1)))}</span>
+          </div>
+        `).join('');
+      }
+
+      function openTeachModal() {
+        teachModal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+      document.getElementById('btnPlusTeach')?.addEventListener('click', () => {
+        composerPlusMenu?.classList.add('hidden');
+        openTeachModal();
+      });
+      document.getElementById('btnOpenTeachFromMemory')?.addEventListener('click', openTeachModal);
+      document.getElementById('btnCloseTeachModal')?.addEventListener('click', () => teachModal.classList.add('hidden'));
+      document.getElementById('btnTeachPickVideo')?.addEventListener('click', () => document.getElementById('teachVideoInput').click());
+      document.getElementById('btnTeachPickImgs')?.addEventListener('click', () => document.getElementById('teachImgInput').click());
+      document.getElementById('btnTeachClearFrames')?.addEventListener('click', () => {
+        teachFrames = [];
+        renderTeachFrames();
+      });
+
+      function extractFramesFromVideo(file, maxFrames) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const video = document.createElement('video');
+          video.preload = 'auto';
+          video.muted = true;
+          video.playsInline = true;
+          video.src = url;
+          video.onloadedmetadata = async () => {
+            const dur = Math.max(1, video.duration || 10);
+            const canvas = document.createElement('canvas');
+            const out = [];
+            const times = [];
+            for (let i = 0; i < maxFrames; i++) {
+              times.push(Math.min(dur - 0.1, (dur * (i + 0.5)) / maxFrames));
+            }
+            for (const t of times) {
+              await new Promise(res => {
+                video.currentTime = t;
+                video.onseeked = () => {
+                  const scale = Math.min(1, 640 / (video.videoWidth || 640));
+                  canvas.width = Math.round((video.videoWidth || 640) * scale);
+                  canvas.height = Math.round((video.videoHeight || 360) * scale);
+                  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                  out.push({
+                    kind: 'image',
+                    mimeType: 'image/jpeg',
+                    dataUrl: canvas.toDataURL('image/jpeg', 0.72),
+                    label: Math.round(t) + 's'
+                  });
+                  res();
+                };
+                video.onerror = () => res();
+              });
+            }
+            URL.revokeObjectURL(url);
+            resolve(out);
+          };
+          video.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not decode video')); };
+        });
+      }
+
+      document.getElementById('teachVideoInput')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        showToast('Extracting 6 key frames from video...');
+        try {
+          const extracted = await extractFramesFromVideo(file, 6);
+          teachFrames = extracted;
+          if (!document.getElementById('teachTitleInput').value.trim()) {
+            document.getElementById('teachTitleInput').value = file.name.replace(/\.[^.]+$/, '').slice(0, 36);
+          }
+          renderTeachFrames();
+          showToast(`Snapped ${extracted.length} frames ✓`);
+        } catch (err) {
+          showToast('Video read failed — try uploading screenshots instead');
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('teachImgInput')?.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) {
+          if (teachFrames.length >= 6) break;
+          try {
+            const dataUrl = await resizeImageFile(f, 768);
+            teachFrames.push({ kind: 'image', mimeType: 'image/jpeg', dataUrl, label: 'Img ' + (teachFrames.length + 1) });
+          } catch (err) {}
+        }
+        renderTeachFrames();
+        e.target.value = '';
+      });
+
+      document.getElementById('btnTeachAnalyze')?.addEventListener('click', async () => {
+        const title = document.getElementById('teachTitleInput').value.trim() || 'Reference Video Style';
+        const notes = document.getElementById('teachNotesInput').value.trim();
+        if (!teachFrames.length && !notes) {
+          showToast('Upload a video, screenshots, or paste notes first');
+          return;
+        }
+        const btn = document.getElementById('btnTeachAnalyze');
+        const resWrap = document.getElementById('teachResultWrap');
+        const resText = document.getElementById('teachResultText');
+        const modelTag = document.getElementById('teachModelTag');
+        btn.disabled = true;
+        btn.textContent = 'Analyzing reference...';
+
+        const analyzePrompt = `Analyze this reference video/images/notes titled "${title}" so a multi-bot YouTube squad (Scout, Director, Storyboard, Checker, Packager, Analyst) can replicate its exact style.
+Notes: ${notes || '(none)'}
+
+Output a crisp, dense Style Bible with:
+1. VISUAL STYLE & OUTLINES
+2. COLOR PALETTE & LIGHTING (include hex codes if visible)
+3. TYPOGRAPHY, BADGES & CALLOUT BANNERS
+4. HOOK FORMULA (0-10s)
+5. PACING, CUTS & CAMERA ANGLES
+6. AUDIO / SFX RHYTHM
+7. HOW TO COPY THIS WINNING FORMAT (1 rule per line)`;
+
+        let outText = '';
+        let usedTag = 'demo-analyzer';
+        try {
+          const s = state.settings;
+          if ((s.geminiKey || '').trim()) {
+            const gemModel = 'gemini-3.5-flash-lite';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${gemModel}:generateContent?key=${encodeURIComponent(s.geminiKey.trim())}`;
+            const parts = [{ text: analyzePrompt }];
+            teachFrames.forEach(f => {
+              const idx = f.dataUrl.indexOf(',');
+              if (idx !== -1) parts.push({ inlineData: { mimeType: 'image/jpeg', data: f.dataUrl.slice(idx + 1) } });
+            });
+            const r = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ role: 'user', parts }] })
+            });
+            if (!r.ok) throw new Error('Gemini HTTP ' + r.status);
+            const data = await r.json();
+            outText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+            usedTag = gemModel + ' · vision';
+            bumpUsage('gemini');
+          } else if ((s.openrouterKey || '').trim()) {
+            const orModel = (s.openrouterModel || 'openrouter/free').trim();
+            const content = [{ type: 'text', text: analyzePrompt }, ...teachFrames.map(f => ({ type: 'image_url', image_url: { url: f.dataUrl } }))];
+            const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + s.openrouterKey.trim() },
+              body: JSON.stringify({ model: orModel, messages: [{ role: 'user', content }] })
+            });
+            if (!r.ok) throw new Error('OpenRouter HTTP ' + r.status);
+            const data = await r.json();
+            outText = data?.choices?.[0]?.message?.content?.trim() || '';
+            usedTag = orModel + ' · vision';
+            bumpUsage('openrouter');
+          } else if ((s.groqKey || '').trim()) {
+            const gModel = (s.groqModel || 'openai/gpt-oss-120b').trim();
+            const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + s.groqKey.trim() },
+              body: JSON.stringify({ model: gModel, messages: [{ role: 'user', content: analyzePrompt + '\n(Note: Text-only mode — add a Gemini key for direct frame vision.)' }] })
+            });
+            if (!r.ok) throw new Error('Groq HTTP ' + r.status);
+            const data = await r.json();
+            outText = data?.choices?.[0]?.message?.content?.trim() || '';
+            usedTag = gModel + ' · text';
+            bumpUsage('groq');
+          } else {
+            outText = `1. VISUAL STYLE & OUTLINES: Bold-outline 2D vector cartoon with thick black ink strokes, flat-cel shading, and subtle character silhouette separation.
+2. COLOR PALETTE & LIGHTING: Deep obsidian/navy background (#080B14), high-contrast cyan/amber/red rim lights, glowing warm window accents.
+3. TYPOGRAPHY, BADGES & BANNERS: Skewed top-left time/place badges (DAY 1, 3:14 AM) + tilted 1-3 word bold caps callout banners.
+4. HOOK FORMULA (0-10s): Open with an immediate second-person ("You...") stake + split-screen binary dilemma.
+5. PACING, CUTS & CAMERA ANGLES: Fast 2-4s cuts alternating close-ups, wide establishing shots, and radial speedline impacts.
+6. AUDIO / SFX RHYTHM: Punchy narrator voiceover (~155 WPM) layered with whooshes, bass hits, and metallic/action SFX.
+7. WINNING RULE: Keep every frame readable at thumbnail scale with high foreground-vs-background contrast.`;
+          }
+        } catch (err) {
+          outText = `Could not analyze via live API (${err.message}).
+
+Edit or paste your style notes directly here, then tap "Teach Whole Squad" to save it to Shared Memory.`;
+          usedTag = 'manual';
+        }
+
+        resText.value = outText;
+        modelTag.textContent = usedTag;
+        resWrap.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Re-Analyze Reference</span>';
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btnTeachSaveMemory')?.addEventListener('click', () => {
+        const title = document.getElementById('teachTitleInput').value.trim() || 'Learned Reference Style';
+        const content = document.getElementById('teachResultText').value.trim();
+        if (!content) return;
+        state.memories.unshift({
+          id: 'mem-teach-' + Date.now(),
+          title: `Learned Style: ${title}`,
+          content: content.slice(0, 1200),
+          enabled: true
+        });
+        if (document.getElementById('teachAlsoPlaybook')?.checked) {
+          state.playbooks.unshift({
+            id: 'pb-teach-' + Date.now(),
+            name: `${title} Episode`,
+            tag: 'Learned Style',
+            prompt: `Create a 60-second "Your Life as {TOPIC}" package using our learned "${title}" style bible from Shared Memory. Include Scout brief, Director script (BADGE/VO/VISUAL/BANNER/SFX), Storyboard shot sheet, Checker lore audit, Packager CTR titles, and Analyst retention check.`
+          });
+          renderPlaybooks();
+        }
+        saveState();
+        renderMemories();
+        renderNav();
+        teachModal.classList.add('hidden');
+        showToast(`Squad learned "${title}" ✓`);
+      });
+
+      renderAll();
             showToast('Studio backup restored ✓');
           } catch (err) {
             showToast('Invalid backup JSON file');
