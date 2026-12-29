@@ -2383,7 +2383,7 @@
         const activeMems = state.memories.filter(m => m.enabled);
         const memStr = activeMems.length ? '\n\nSHARED TEAM MEMORY:\n' + activeMems.map(m => `- ${m.title}: ${m.content}`).join('\n') : '';
         const teamList = state.bots.map(b => '@' + b.name + ' (' + b.role + ')').join(', ');
-        const convoRule = '\n\nSQUAD TEAMMATES: ' + teamList + '.\nCONVERSATION RULE: Match the user\'s vibe. If they are just saying hi, checking in, or asking a casual question, reply naturally in 1-2 short sentences like a chill teammate. NEVER dump unrequested video idea lists, scripts, lore audits, or title packages unless they actually ask for them. You can talk directly to your teammates anytime by tagging @Name (e.g. @Director) when handing off or asking for their input—only tag a teammate when you actually want them to jump in and reply.';
+        const convoRule = '\n\nSQUAD TEAMMATES: ' + teamList + '.\nCONVERSATION RULE: Match the user\'s vibe. If they are just saying hi, checking in, or asking a casual question, reply naturally in 1-2 short sentences like a chill teammate. NEVER dump unrequested video idea lists or scripts unless asked.\nEXECUTION RULE (CRITICAL): When given a real task (research, hooks, scripts, analysis), DELIVER ACTUAL CONCRETE WORK RIGHT NOW using the facts in this thread and Shared Memory (real titles, hooks, visual notes, beats, numbers). NEVER stall, roleplay fake scanning, or say "let me know when you\'re ready", "hit me up", or "send it over when you have it". Do your part immediately in full, then optionally tag @Name only if they should do the NEXT step right after you.';
         return convoRule + bkStr + winStr + memStr;
       }
 
@@ -2448,7 +2448,7 @@
       async function callOpenRouter(bot, userGoal, attachments, signal) {
         const sys = bot.systemPrompt + buildMemoryBlock();
         const thread = buildConversationContext(8);
-        const userMsg = `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nReply naturally as ${bot.name} (${bot.role}) to: "${userGoal}". If it is a casual greeting or quick chat, keep it to 1-2 chill sentences and do NOT dump scripts or idea lists.`;
+        const userMsg = `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nReply naturally as ${bot.name} (${bot.role}) to: "${userGoal}". If it is a casual greeting or quick chat, keep it to 1-2 chill sentences. If it is a task, deliver concrete output right now—do NOT stall or say you are waiting on another bot.`;
         const primaryModel = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.openrouterModel || 'openrouter/free').trim();
         const wantWeb = state.webSearch && (bot.id === 'scout' || bot.id === 'checker' || state.targetBotId === bot.id);
 
@@ -2502,7 +2502,7 @@
       async function callGroq(bot, userGoal, attachments, signal) {
         const sys = bot.systemPrompt + buildMemoryBlock();
         const thread = buildConversationContext(6);
-        const userMsg = `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nReply naturally as ${bot.name} (${bot.role}) to: "${userGoal}". If it is a casual greeting or quick chat, keep it to 1-2 chill sentences and do NOT dump scripts or idea lists.`;
+        const userMsg = `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nReply naturally as ${bot.name} (${bot.role}) to: "${userGoal}". If it is a casual greeting or quick chat, keep it to 1-2 chill sentences. If it is a task, deliver concrete output right now—do NOT stall or say you are waiting on another bot.`;
         const primaryModel = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.groqModel || 'openai/gpt-oss-120b').trim();
         const fallbackModel = 'openai/gpt-oss-20b';
 
@@ -2524,7 +2524,7 @@
         const thread = buildConversationContext(8);
         const primaryModel = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.geminiModel || 'gemini-helium').trim();
         const fallbackModel = 'gemini-3.5-flash-lite';
-        const parts = [{ text: `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nReply naturally as ${bot.name} (${bot.role}) to: "${userGoal}". If it is a casual greeting or quick chat, keep it to 1-2 chill sentences and do NOT dump scripts or idea lists.` }];
+        const parts = [{ text: `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nReply naturally as ${bot.name} (${bot.role}) to: "${userGoal}". If it is a casual greeting or quick chat, keep it to 1-2 chill sentences. If it is a task, deliver concrete output right now—do NOT stall or say you are waiting on another bot.` }];
         (attachments || []).filter(a => a.kind === 'image' && a.dataUrl).forEach(a => {
           const commaIdx = a.dataUrl.indexOf(',');
           const b64 = commaIdx !== -1 ? a.dataUrl.slice(commaIdx + 1) : '';
@@ -2701,7 +2701,7 @@
         async function callCustom(bot, userGoal, attachments, signal) {
           const sys = bot.systemPrompt + buildMemoryBlock();
           const thread = buildConversationContext(6);
-          const userMsg = `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nReply naturally as ${bot.name} (${bot.role}) to: "${userGoal}". If it is a casual greeting or quick chat, keep it to 1-2 chill sentences and do NOT dump scripts or idea lists.`;
+          const userMsg = `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nReply naturally as ${bot.name} (${bot.role}) to: "${userGoal}". If it is a casual greeting or quick chat, keep it to 1-2 chill sentences. If it is a task, deliver concrete output right now—do NOT stall or say you are waiting on another bot.`;
           const model = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.customModel || '').trim();
           const url = (state.settings.customBaseUrl || '').trim();
           const res = await fetch(url, {
