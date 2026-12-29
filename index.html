@@ -33,7 +33,11 @@
   </script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; margin: 0; background: #000000; color: #F4F4F5; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    html, body { height: 100%; margin: 0; background: #050507; background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255,255,255,0.06), transparent 65%); color: #F4F4F5; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    .studio-card { background: linear-gradient(180deg, rgba(22,22,27,0.92) 0%, rgba(12,12,15,0.96) 100%); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 8px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05); }
+    .glass-bar { background: rgba(10,10,13,0.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 9999px; }
@@ -50,174 +54,230 @@
 </head>
 <body class="h-full flex flex-col bg-obsidian text-gray-100 antialiased selection:bg-white/20 selection:text-white">
 
-  <!-- Top Header -->
-  <header class="shrink-0 h-14 border-b border-borderdark bg-surface/95 backdrop-blur px-3 sm:px-5 flex items-center justify-between gap-2 z-20">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-lg bg-ambermask/15 border border-ambermask/40 flex items-center justify-center shrink-0">
-        <i data-lucide="bot" class="w-4 h-4 text-ambermask"></i>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobileSidebarBackdrop" class="hidden fixed inset-0 z-30 bg-black/70 backdrop-blur-xs md:hidden"></div>
+
+  <!-- Main 2-Pane Grok-Bot Workspace -->
+  <div class="flex-1 flex min-h-0 overflow-hidden bg-[#0B0B0D]">
+
+    <!-- Left Sidebar (Grok-Bot Style: Search/Filter/+, Pinned Squad, Bot List, Rooms, Bottom Profile & Studio Pill) -->
+    <aside id="appSidebar" class="fixed inset-y-0 left-0 z-40 w-[280px] -translate-x-full md:translate-x-0 md:static flex flex-col border-r border-white/[0.06] bg-[#111113] transition-transform duration-200 ease-out shrink-0">
+      <!-- Sidebar Top Controls: Search (left), Filter + Create New Bot (right) -->
+      <div class="px-3.5 pt-3.5 pb-2 flex items-center justify-between gap-2 shrink-0">
+        <button id="btnOpenSearch" type="button" title="Search Studio" class="w-10 h-10 rounded-full bg-[#1C1C1F] border border-white/[0.08] text-neutral-300 hover:text-white hover:bg-[#26262A] flex items-center justify-center transition">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnSidebarFilter" type="button" title="Filter active bots" class="w-10 h-10 rounded-full bg-[#1C1C1F] border border-white/[0.08] text-neutral-300 hover:text-white hover:bg-[#26262A] flex items-center justify-center transition">
+            <i data-lucide="list-filter" class="w-4 h-4"></i>
+          </button>
+          <button id="btnSidebarNewBot" type="button" title="Create new Bot" class="w-10 h-10 rounded-full bg-[#1C1C1F] border border-white/[0.08] text-neutral-200 hover:text-white hover:bg-[#26262A] flex items-center justify-center transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">MaskOS</h1>
-          <span id="headerModeBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ambermask/15 text-ambermask border border-ambermask/30 whitespace-nowrap">Demo Mode</span>
+
+      <!-- Scrollable Bots & Rooms List -->
+      <div class="flex-1 overflow-y-auto px-2.5 py-2 space-y-4">
+        <!-- Pinned: Full Squad + All Bots -->
+        <div class="space-y-1">
+          <div class="px-2.5 pb-1 text-xs font-medium text-neutral-500">Pinned</div>
+          <div id="sidebarBotList" class="space-y-0.5"></div>
+        </div>
+
+        <!-- Project Rooms -->
+        <div class="pt-2 border-t border-white/[0.05] space-y-1">
+          <div class="flex items-center justify-between px-2.5">
+            <span class="text-xs font-medium text-neutral-500">Rooms</span>
+            <button id="btnAddRoomSidebar" type="button" title="New Room" class="p-1 rounded-full text-neutral-500 hover:text-white hover:bg-white/[0.06] transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="sidebarRoomsList" class="space-y-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Profile & Studio Pill (Grok-Bot Bottom Bar) -->
+      <div class="shrink-0 px-2.5 py-2.5 border-t border-white/[0.06] flex items-center justify-between gap-1.5">
+        <button data-tab="settings" class="nav-btn flex items-center gap-2 min-w-0 flex-1 py-1 px-1 rounded-xl hover:bg-white/[0.05] transition text-left">
+          <div class="w-7 h-7 rounded-full bg-[#242428] border border-white/[0.08] flex items-center justify-center text-[11px] font-bold text-neutral-200 shrink-0">AM</div>
+          <span class="text-[13px] font-semibold text-neutral-200 truncate">Abdiel</span>
+        </button>
+        <div class="flex items-center gap-0.5 px-1 py-1 rounded-full bg-[#1C1C1F] border border-white/[0.08] shrink-0">
+          <button data-tab="bots" title="Bot Roster" class="nav-pill-btn w-6 h-6 rounded-full flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 transition">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          </button>
+          <button data-tab="memory" title="Shared Memory & Brand Kits" class="nav-pill-btn w-6 h-6 rounded-full flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 transition">
+            <i data-lucide="brain" class="w-3.5 h-3.5"></i>
+          </button>
+          <button data-tab="vault" title="Saved Vault" class="nav-pill-btn w-6 h-6 rounded-full flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 transition">
+            <i data-lucide="folder-archive" class="w-3.5 h-3.5"></i>
+          </button>
+          <button data-tab="studio" title="Board & Routines" class="nav-pill-btn w-6 h-6 rounded-full flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 transition">
+            <i data-lucide="kanban" class="w-3.5 h-3.5"></i>
+          </button>
+          <button data-tab="settings" title="API & Render" class="nav-pill-btn w-6 h-6 rounded-full flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 transition">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hidden compatibility counters -->
+      <span id="sidebarBotCount" class="hidden">4</span>
+      <span id="sidebarMemCount" class="hidden">3</span>
+      <span id="sidebarVaultCount" class="hidden">2</span>
+      <span id="sidebarEpisodeCount" class="hidden">3</span>
+      <span id="sidebarRelayState" class="hidden">AUTO-RELAY</span>
+      <div id="sidebarActiveBots" class="hidden"></div>
+    </aside>
+
+    <!-- Main View Container -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[#0B0B0D]">
+
+      <!-- Minimal Floating Top Header (Grok-Bot Centered Mascot + Name) -->
+      <header class="shrink-0 h-16 px-3 sm:px-5 flex items-center justify-between gap-2 relative z-20">
+        <!-- Left: Mobile Sidebar Toggle + Tiny Provider Pill -->
+        <div class="flex items-center gap-2 min-w-0 z-10">
+          <button id="btnOpenMobileSidebar" type="button" title="Open Bots & Rooms" class="md:hidden w-9 h-9 rounded-full bg-[#19191C] border border-white/[0.08] text-neutral-200 hover:text-white flex items-center justify-center transition">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+          <button id="headerModeBadge" type="button" title="Tap to switch AI provider or open API & Render" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.05] text-neutral-300 border border-white/[0.08] whitespace-nowrap hover:bg-white/[0.1] hover:text-white transition cursor-pointer">Demo Mode</button>
           <button id="headerRenderPill" type="button" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/40 whitespace-nowrap items-center gap-1">
             <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
             <span id="headerRenderPillText">Rendering...</span>
           </button>
         </div>
-        <p class="text-[11px] text-gray-400 truncate hidden sm:block">Multi-bot studio · Playbooks, Board, Routines, Voice &amp; Cloud Sync</p>
-      </div>
-    </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btnOpenSearch" type="button" title="Search rooms, memory & vault" class="p-2 rounded-full text-neutral-400 hover:text-white hover:bg-elevated transition">
-        <i data-lucide="search" class="w-4 h-4"></i>
-      </button>
-      <button id="btnHeaderSync" type="button" title="Push backup to GitHub Cloud Sync" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-elevated text-neutral-200 hover:text-white border border-borderdark hover:border-white/30 transition">
-        <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-neutral-300"></i>
-        <span class="hidden sm:inline">Sync</span>
-      </button>
-      <button id="btnQuickRender" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-black hover:bg-neutral-200 transition">
-        <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
-        <span class="hidden sm:inline">Render</span>
-      </button>
-      <button id="btnExportChat" type="button" title="Export room thread" class="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-elevated border border-transparent hover:border-borderdark transition">
-        <i data-lucide="download" class="w-4 h-4"></i>
-      </button>
-      <button id="btnClearChat" type="button" title="Clear current room" class="p-2 rounded-lg text-gray-300 hover:text-red-400 hover:bg-elevated border border-transparent hover:border-borderdark transition">
-        <i data-lucide="trash-2" class="w-4 h-4"></i>
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <div class="flex-1 flex min-h-0 overflow-hidden">
-
-    <!-- Desktop Sidebar -->
-    <aside class="hidden md:flex w-64 shrink-0 flex-col border-r border-borderdark bg-surface p-3 gap-1.5 overflow-y-auto">
-      <button data-tab="chat" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
-        <i data-lucide="messages-square" class="w-4 h-4"></i>
-        <span>Group Chat</span>
-      </button>
-      <button data-tab="bots" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
-        <i data-lucide="users" class="w-4 h-4"></i>
-        <span>Bot Roster</span>
-        <span id="sidebarBotCount" class="ml-auto text-xs px-1.5 py-0.5 rounded-md bg-elevated text-gray-300">4</span>
-      </button>
-      <button data-tab="memory" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
-        <i data-lucide="brain" class="w-4 h-4"></i>
-        <span>Shared Memory</span>
-        <span id="sidebarMemCount" class="ml-auto text-xs px-1.5 py-0.5 rounded-md bg-elevated text-gray-300">3</span>
-      </button>
-      <button data-tab="vault" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
-        <i data-lucide="folder-archive" class="w-4 h-4"></i>
-        <span>Saved Vault</span>
-        <span id="sidebarVaultCount" class="ml-auto text-xs px-1.5 py-0.5 rounded-md bg-elevated text-gray-300">2</span>
-      </button>
-      <button data-tab="studio" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
-        <i data-lucide="kanban" class="w-4 h-4"></i>
-        <span>Board &amp; Routines</span>
-        <span id="sidebarEpisodeCount" class="ml-auto text-xs px-1.5 py-0.5 rounded-md bg-elevated text-gray-300">3</span>
-      </button>
-      <button data-tab="settings" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
-        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-        <span>API &amp; Render</span>
-      </button>
-
-      <!-- Project Rooms in Sidebar -->
-      <div class="mt-3 pt-3 border-t border-borderdark space-y-1.5">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Project Rooms</span>
-          <button id="btnAddRoomSidebar" type="button" title="New Room" class="p-1 rounded-md text-gray-400 hover:text-ambermask hover:bg-elevated transition">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <!-- Center: Active Bot Mascot + Name (exact Grok-Bot header) -->
+        <div class="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2">
+          <button id="chatHeaderBotBtn" type="button" class="flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-2xl hover:bg-white/[0.05] transition">
+            <div id="chatHeaderBotAvatar" class="w-7 h-7 flex items-center justify-center"></div>
+            <span id="chatHeaderBotName" class="text-xs font-bold text-white tracking-tight leading-none">MaskOS Squad</span>
           </button>
-        </div>
-        <div id="sidebarRoomsList" class="space-y-1"></div>
-      </div>
-
-      <div class="mt-auto pt-3 border-t border-borderdark">
-        <div class="rounded-xl bg-obsidian border border-borderdark p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Active Pipeline</span>
-            <span id="sidebarRelayState" class="text-[10px] font-bold text-emerald-400">AUTO-RELAY</span>
+          <!-- Centered Bot Dropdown (View/Edit Profile, Playbooks, Brief) -->
+          <div id="botHeaderMenu" class="hidden absolute left-1/2 -translate-x-1/2 top-14 w-52 rounded-2xl bg-[#18181B] border border-white/[0.09] p-1.5 space-y-0.5 shadow-2xl z-40">
+            <button id="btnHeaderEditBot" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-200 hover:bg-white/10 transition text-left">
+              <i data-lucide="pencil" class="w-3.5 h-3.5 text-neutral-400"></i> Edit Bot &amp; Mascot
+            </button>
+            <button id="btnOpenPlaybooks" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-200 hover:bg-white/10 transition text-left">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i> Playbooks
+            </button>
+            <button id="btnChiefBrief" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-200 hover:bg-white/10 transition text-left">
+              <i data-lucide="crown" class="w-3.5 h-3.5 text-neutral-300"></i> Chief of Staff Brief
+            </button>
+            <button id="btnQuickRender" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-200 hover:bg-white/10 transition text-left">
+              <i data-lucide="clapperboard" class="w-3.5 h-3.5 text-neutral-300"></i> Render Video
+            </button>
           </div>
-          <div id="sidebarActiveBots" class="flex flex-wrap gap-1"></div>
         </div>
-      </div>
-    </aside>
 
-    <!-- Main View Container -->
-    <main class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+        <!-- Right: Single Minimal Ellipsis Menu -->
+        <div class="flex items-center gap-1.5 shrink-0 relative z-10">
+          <button id="btnStudioMenu" type="button" title="Studio Modes" class="w-9 h-9 rounded-full bg-[#19191C] border border-white/[0.08] text-neutral-300 hover:text-white hover:bg-[#242428] flex items-center justify-center transition">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+          <button id="btnHeaderMore" type="button" title="More actions" class="w-9 h-9 rounded-full bg-[#19191C] border border-white/[0.08] text-neutral-300 hover:text-white hover:bg-[#242428] flex items-center justify-center transition">
+            <i data-lucide="ellipsis" class="w-4 h-4"></i>
+          </button>
 
-      <!-- VIEW: GROUP CHAT -->
+          <!-- Popover: Studio Modes -->
+          <div id="studioMenuPopover" class="hidden absolute right-0 top-12 w-60 rounded-2xl bg-[#18181B] border border-white/[0.09] p-2.5 space-y-1.5 shadow-2xl z-40">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 px-1.5">Modes</div>
+            <button id="btnToggleRelay" type="button" class="w-full justify-between inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition">
+              <span class="inline-flex items-center gap-2"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i><span id="relayBtnLabel">Auto-Relay: ON</span></span>
+            </button>
+            <button id="btnToggleApproval" type="button" class="w-full justify-between inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition">
+              <span class="inline-flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span id="approvalBtnLabel">Ask First: ON</span></span>
+            </button>
+            <button id="btnToggleWebSearch" type="button" class="w-full justify-between inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition">
+              <span class="inline-flex items-center gap-2"><i data-lucide="globe" class="w-3.5 h-3.5"></i><span id="webSearchBtnLabel">Live Web: ON</span></span>
+            </button>
+            <button id="btnToggleVoiceOut" type="button" class="w-full justify-between inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition">
+              <span class="inline-flex items-center gap-2"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span id="voiceOutBtnLabel">Voice: OFF</span></span>
+            </button>
+            <button id="btnToggleRamble" type="button" class="w-full justify-between inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition">
+              <span class="inline-flex items-center gap-2"><i data-lucide="mic" class="w-3.5 h-3.5"></i><span id="rambleBtnLabel">Ramble: OFF</span></span>
+            </button>
+          </div>
+
+          <!-- Popover: More Actions -->
+          <div id="headerMoreMenu" class="hidden absolute right-0 top-12 w-48 rounded-2xl bg-[#18181B] border border-white/[0.09] p-1.5 space-y-0.5 shadow-2xl z-40">
+            <button id="btnHeaderSync" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-200 hover:bg-white/10 transition text-left">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-neutral-400"></i> Cloud Sync
+            </button>
+            <button id="btnExportChat" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-200 hover:bg-white/10 transition text-left">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-neutral-400"></i> Export Thread
+            </button>
+            <div class="my-1 border-t border-white/[0.07]"></div>
+            <button id="btnClearChat" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 transition text-left">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Room
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW: GROUP CHAT (Pure Open Canvas, Zero Second Toolbar) -->
       <section id="view-chat" class="tab-view flex-1 flex flex-col min-h-0">
-        <!-- Mobile Room Bar -->
-        <div class="md:hidden shrink-0 px-3 py-1.5 border-b border-borderdark bg-obsidian flex items-center gap-1.5 overflow-x-auto">
-          <div id="mobileRoomsList" class="flex items-center gap-1.5 shrink-0"></div>
-          <button id="btnAddRoomMobile" type="button" class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-gray-400 hover:text-ambermask bg-surface border border-borderdark">
-            <i data-lucide="plus" class="w-3 h-3"></i> Room
-          </button>
-        </div>
-
-        <!-- Quick Controls Bar -->
-        <div class="shrink-0 px-3 sm:px-5 py-2 border-b border-borderdark bg-surface/60 flex items-center gap-2 overflow-x-auto">
-          <button id="btnToggleRelay" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition">
-            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
-            <span id="relayBtnLabel">Auto-Relay: ON</span>
-          </button>
-          <button id="btnToggleApproval" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-            <span id="approvalBtnLabel">Ask First: ON</span>
-          </button>
-          <button id="btnToggleWebSearch" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition">
-            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-            <span id="webSearchBtnLabel">Live Web: ON</span>
-          </button>
-          <button id="btnToggleVoiceOut" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition">
-            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-            <span id="voiceOutBtnLabel">Voice: OFF</span>
-          </button>
-          <button id="btnOpenPlaybooks" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-elevated text-neutral-200 border border-borderdark hover:border-white/30 hover:text-white transition">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>Playbooks</span>
-          </button>
-          <div class="h-4 w-px bg-borderdark shrink-0"></div>
-          <div id="botTargetChips" class="flex items-center gap-1.5 shrink-0"></div>
-        </div>
+        <!-- Hidden compatibility hooks for legacy listeners -->
+        <div id="mobileRoomsList" class="hidden"></div>
+        <button id="btnAddRoomMobile" type="button" class="hidden"></button>
+        <div id="botTargetChips" class="hidden"></div>
 
         <!-- Messages List -->
-        <div id="chatMessages" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-4"></div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-4"></div>
 
-        <!-- Quick Starter Chips -->
-        <div id="starterPrompts" class="shrink-0 px-3 sm:px-5 pb-2 flex items-center gap-2 overflow-x-auto">
-          <button type="button" data-prompt="Scout & write a 60s opener for Your Life as Doctor Doom" class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-elevated hover:bg-borderdark border border-borderdark text-gray-200 transition">
-            ⚡ 60s Doctor Doom opener
+        <!-- Subtle Starter Chips -->
+        <div id="starterPrompts" class="shrink-0 px-3 sm:px-6 pb-2 flex items-center justify-center gap-2 overflow-x-auto no-scrollbar max-w-2xl mx-auto w-full">
+          <button type="button" data-prompt="Scout & write a 60s opener for Your Life as Doctor Doom" class="starter-chip shrink-0 inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] text-neutral-300 transition">
+            60s Doctor Doom opener
           </button>
-          <button type="button" data-prompt="Scout & write a 60s opener for Your Life as Clayface" class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-elevated hover:bg-borderdark border border-borderdark text-gray-200 transition">
-            🎭 60s Clayface noir opener
+          <button type="button" data-prompt="Scout & write a 60s opener for Your Life as Clayface" class="starter-chip shrink-0 inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] text-neutral-300 transition">
+            60s Clayface noir opener
           </button>
-          <button type="button" data-prompt="Find the top 3 viral comic characters this week and pitch hooks" class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-elevated hover:bg-borderdark border border-borderdark text-gray-200 transition">
-            🔥 Top 3 viral characters
+          <button type="button" data-prompt="Find the top 3 viral comic characters this week and pitch hooks" class="starter-chip shrink-0 inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] text-neutral-300 transition">
+            Top 3 viral characters
           </button>
         </div>
 
-        <!-- Composer with Grok-style Minimalist Pill Bar -->
-        <form id="chatForm" class="shrink-0 px-3 sm:px-5 pb-3 pt-2 bg-obsidian space-y-2">
-          <div id="pendingAttachmentsBar" class="hidden max-w-3xl mx-auto flex items-center gap-2 overflow-x-auto pb-1"></div>
-          <div class="flex items-end gap-1.5 max-w-3xl mx-auto rounded-3xl bg-elevated border border-borderdark focus-within:border-white/30 px-2 py-1.5 transition">
-            <input id="fileAttachInput" type="file" accept="image/*,.txt,.md,.json,.csv" multiple class="hidden" />
-            <button id="btnAttachFile" type="button" title="Attach image, frame, or script" class="shrink-0 h-9 w-9 rounded-full text-neutral-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition">
-              <i data-lucide="paperclip" class="w-4 h-4"></i>
-            </button>
-            <button id="btnVoiceMic" type="button" title="Voice input" class="shrink-0 h-9 w-9 rounded-full text-neutral-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition">
-              <i data-lucide="mic" class="w-4 h-4"></i>
-            </button>
-            <textarea id="chatInput" rows="1" placeholder="Ask your squad anything..." class="flex-1 resize-none bg-transparent focus:outline-none px-2 py-2 text-sm text-white placeholder-neutral-500 max-h-32"></textarea>
-            <button id="btnStopRun" type="button" class="hidden shrink-0 h-9 px-3 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30 text-xs font-semibold items-center gap-1.5 transition">
+        <!-- Grok-Bot Minimalist Pill Composer -->
+        <form id="chatForm" class="shrink-0 px-3 sm:px-6 pb-4 pt-1 bg-[#0B0B0D] space-y-2 relative">
+          <div id="pendingAttachmentsBar" class="hidden max-w-2xl mx-auto flex items-center gap-2 overflow-x-auto pb-1"></div>
+          <div class="flex items-end gap-2 max-w-2xl mx-auto relative">
+            <!-- Upward '+' Action Menu (like Grok-Bot's + sheet) -->
+            <div id="composerPlusMenu" class="hidden absolute left-0 bottom-14 w-52 rounded-2xl bg-[#18181B] border border-white/[0.09] p-1.5 space-y-0.5 shadow-2xl z-30">
+              <button id="btnAttachFile" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-neutral-100 hover:bg-white/10 transition text-left">
+                <i data-lucide="image-plus" class="w-4 h-4 text-emerald-400"></i> Attach photo or file
+              </button>
+              <button id="btnPlusPlaybooks" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-neutral-100 hover:bg-white/10 transition text-left">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i> Run Playbook
+              </button>
+              <button id="btnPlusBrief" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-neutral-100 hover:bg-white/10 transition text-left">
+                <i data-lucide="crown" class="w-4 h-4 text-sky-300"></i> Chief of Staff Brief
+              </button>
+              <button id="btnPlusRender" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-neutral-100 hover:bg-white/10 transition text-left">
+                <i data-lucide="clapperboard" class="w-4 h-4 text-purple-300"></i> Render Video
+              </button>
+            </div>
+
+            <div class="flex-1 flex items-end gap-1 rounded-[26px] bg-[#19191C] border border-white/[0.09] focus-within:border-white/25 px-2 py-1.5 transition">
+              <input id="fileAttachInput" type="file" accept="image/*,.txt,.md,.json,.csv" multiple class="hidden" />
+              <button id="btnComposerPlus" type="button" title="Attach or run action" class="shrink-0 h-9 w-9 rounded-full text-neutral-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+              <textarea id="chatInput" rows="1" placeholder="Ask MaskOS Squad" class="flex-1 resize-none bg-transparent focus:outline-none px-1.5 py-2 text-sm text-white placeholder-neutral-500 max-h-32"></textarea>
+              <button id="btnVoiceMic" type="button" title="Dictate" class="shrink-0 h-9 w-9 rounded-full text-neutral-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <button id="btnStopRun" type="button" class="hidden shrink-0 h-11 px-3.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30 text-xs font-semibold items-center gap-1.5 transition">
               <i data-lucide="square" class="w-3.5 h-3.5"></i>
               <span>Stop</span>
             </button>
-            <button id="btnSend" type="submit" class="shrink-0 h-9 w-9 rounded-full bg-white text-black hover:bg-neutral-200 flex items-center justify-center font-bold transition disabled:opacity-30">
+            <button id="btnOpenVoiceOrb" type="button" title="Hands-Free Voice Mode" class="shrink-0 h-11 w-11 rounded-full bg-[#19191C] border border-white/[0.09] text-neutral-200 hover:text-white hover:bg-[#242428] flex items-center justify-center transition">
+              <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+            </button>
+            <button id="btnSend" type="submit" title="Send" class="hidden shrink-0 h-11 w-11 rounded-full bg-white text-black hover:bg-neutral-200 items-center justify-center font-bold transition disabled:opacity-30">
               <i data-lucide="arrow-up" class="w-4 h-4"></i>
             </button>
           </div>
@@ -245,8 +305,35 @@
       <section id="view-memory" class="tab-view hidden flex-1 overflow-y-auto p-4 sm:p-6">
         <div class="max-w-3xl mx-auto space-y-4">
           <div>
-            <h2 class="text-lg font-bold text-white">Shared Memory Vault</h2>
-            <p class="text-xs text-gray-400">Active rules and facts automatically injected into every bot's brain across all rooms.</p>
+            <h2 class="text-lg font-bold text-white">Shared Memory &amp; Brand Kit</h2>
+            <p class="text-xs text-gray-400">Channel brand rules and shared facts automatically injected into every bot's brain across all rooms.</p>
+          </div>
+
+          <div class="rounded-2xl bg-surface border border-borderdark p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="palette" class="w-4 h-4 text-ambermask"></i>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-white">Active Channel Brand Kit</h3>
+              </div>
+              <select id="brandKitSelect" class="rounded-lg bg-elevated border border-borderdark px-2.5 py-1 text-xs font-semibold text-white focus:outline-none"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="space-y-1">
+                <label for="bkPaletteInput" class="block text-[11px] font-semibold text-gray-400">Colors &amp; Typography</label>
+                <input id="bkPaletteInput" type="text" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-1.5 text-xs text-white focus:border-ambermask focus:outline-none" />
+              </div>
+              <div class="space-y-1">
+                <label for="bkHookInput" class="block text-[11px] font-semibold text-gray-400">Signature Hook Example</label>
+                <input id="bkHookInput" type="text" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-1.5 text-xs text-white focus:border-ambermask focus:outline-none" />
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label for="bkStyleInput" class="block text-[11px] font-semibold text-gray-400">Visual Style, Voice &amp; Pacing Rules</label>
+              <textarea id="bkStyleInput" rows="2" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-1.5 text-xs text-white focus:border-ambermask focus:outline-none resize-none"></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button id="btnSaveBrandKit" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">Save Brand Kit</button>
+            </div>
           </div>
           <form id="memoryForm" class="rounded-2xl bg-surface border border-borderdark p-3.5 space-y-2.5">
             <input id="memTitleInput" type="text" placeholder="Rule or fact title (e.g., Episode 2 Target)" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none" required />
@@ -270,7 +357,10 @@
               <h2 class="text-lg font-bold text-white">Saved Vault</h2>
               <p class="text-xs text-gray-400">Store reference links, approved scripts, and frames—synced with GitHub Cloud Sync.</p>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btnMineVault" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-white text-black hover:bg-neutral-200 transition">
+                <i data-lucide="pickaxe" class="w-3 h-3"></i> Mine Vault
+              </button>
               <button type="button" data-vault-filter="all" class="vault-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ambermask/15 text-ambermask border border-ambermask/40">All</button>
               <button type="button" data-vault-filter="link" class="vault-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated text-gray-400 border border-borderdark">Links</button>
               <button type="button" data-vault-filter="script" class="vault-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated text-gray-400 border border-borderdark">Scripts</button>
@@ -382,9 +472,18 @@
               <label for="providerSelect" class="block text-xs font-semibold text-gray-300">Default AI Provider</label>
               <select id="providerSelect" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2.5 text-sm text-white focus:border-ambermask focus:outline-none">
                 <option value="demo">Demo Mode (No API Key Needed)</option>
-                <option value="openrouter">OpenRouter (Free Models Router / :free)</option>
+                <option value="groq">Groq (Free 1,000 req/day · Ultra-Fast)</option>
                 <option value="gemini">Google AI Studio (Free Gemini API Key)</option>
+                <option value="openrouter">OpenRouter (Free Models Router / :free)</option>
+                <option value="custom">Custom OpenAI-Compatible API (Any Future Provider)</option>
               </select>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label class="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer select-none">
+                  <input id="autoFailoverInput" type="checkbox" checked class="rounded border-borderdark bg-elevated accent-white" />
+                  <span><strong>Auto-Failover:</strong> if one provider hits a limit, auto-switch to your next saved key</span>
+                </label>
+                <span id="dailyUsageSummary" class="text-[11px] font-mono text-gray-400">Today: 0 reqs</span>
+              </div>
             </div>
 
             <div id="openrouterFields" class="hidden space-y-3">
@@ -402,6 +501,22 @@
               </div>
             </div>
 
+            <div id="groqFields" class="hidden space-y-3">
+              <div class="space-y-1.5">
+                <label for="groqKeyInput" class="block text-xs font-semibold text-gray-300">Groq API Key</label>
+                <div class="flex gap-2">
+                  <input id="groqKeyInput" type="password" placeholder="gsk_..." class="flex-1 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                  <button type="button" data-toggle-vis="groqKeyInput" class="px-3 rounded-xl bg-elevated border border-borderdark text-xs text-gray-300 hover:text-white">Show</button>
+                </div>
+                <p class="text-[11px] text-gray-400">Free key at <code>console.groq.com/keys</code> (no card, 1,000 req/day).</p>
+              </div>
+              <div class="space-y-1.5">
+                <label for="groqModelInput" class="block text-xs font-semibold text-gray-300">Default Groq Model ID</label>
+                <input id="groqModelInput" type="text" value="openai/gpt-oss-120b" placeholder="openai/gpt-oss-120b" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                <p class="text-[11px] text-gray-400">Auto-falls back to <code>openai/gpt-oss-20b</code> on rate limit. Also try <code>qwen/qwen3.8-27b</code>.</p>
+              </div>
+            </div>
+
             <div id="geminiFields" class="hidden space-y-3">
               <div class="space-y-1.5">
                 <label for="geminiKeyInput" class="block text-xs font-semibold text-gray-300">Google AI Studio API Key</label>
@@ -412,8 +527,39 @@
               </div>
               <div class="space-y-1.5">
                 <label for="geminiModelInput" class="block text-xs font-semibold text-gray-300">Default Gemini Model</label>
-                <input id="geminiModelInput" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                <input id="geminiModelInput" type="text" value="gemini-3.8-flash" placeholder="gemini-3.8-flash" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                <p class="text-[11px] text-gray-400">Best free all-rounder: <code>gemini-3.8-flash</code>. Max daily free speed/volume: <code>gemini-3.5-flash-lite</code>.</p>
               </div>
+            </div>
+
+            <div id="customFields" class="hidden space-y-3">
+              <div class="space-y-1.5">
+                <label for="customBaseUrlInput" class="block text-xs font-semibold text-gray-300">Custom Chat Completions URL</label>
+                <input id="customBaseUrlInput" type="text" placeholder="https://api.cerebras.ai/v1/chat/completions" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-xs font-mono text-white focus:border-ambermask focus:outline-none" />
+                <p class="text-[11px] text-gray-400">Works with any OpenAI-compatible API (Cerebras, Mistral, DeepSeek, Together, etc.).</p>
+              </div>
+              <div class="space-y-1.5">
+                <label for="customKeyInput" class="block text-xs font-semibold text-gray-300">Custom API Key</label>
+                <div class="flex gap-2">
+                  <input id="customKeyInput" type="password" placeholder="sk-..." class="flex-1 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                  <button type="button" data-toggle-vis="customKeyInput" class="px-3 rounded-xl bg-elevated border border-borderdark text-xs text-gray-300 hover:text-white">Show</button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <label for="customModelInput" class="block text-xs font-semibold text-gray-300">Custom Model ID</label>
+                <input id="customModelInput" type="text" placeholder="llama-3.3-70b" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+              </div>
+            </div>
+
+            <div id="liveModelFetcherBox" class="hidden rounded-xl bg-obsidian border border-borderdark p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-gray-300">Future-Proof Model Picker</span>
+                <button id="btnFetchModels" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated border border-borderdark text-white hover:border-white/40 transition">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i> Fetch Live Models
+                </button>
+              </div>
+              <select id="fetchedModelsSelect" class="hidden w-full rounded-lg bg-elevated border border-borderdark px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none"></select>
+              <p id="fetchModelsStatus" class="text-[11px] text-gray-400">Pull the latest model IDs directly from your selected provider whenever new models release.</p>
             </div>
 
             <div class="pt-2 border-t border-borderdark space-y-3">
@@ -461,6 +607,13 @@
                 <button id="btnSyncPull" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-500/20 text-blue-200 border border-blue-500/40 hover:bg-blue-500/30 transition">
                   <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Pull &amp; Restore from GitHub
                 </button>
+                <button id="btnExportBackupJson" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-elevated text-gray-200 border border-borderdark hover:border-white/30 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Export .json
+                </button>
+                <button id="btnImportBackupJson" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-elevated text-gray-200 border border-borderdark hover:border-white/30 transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import .json
+                </button>
+                <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
               </div>
             </div>
 
@@ -487,7 +640,7 @@
   </div>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden shrink-0 h-14 border-t border-borderdark bg-surface flex items-center justify-around px-1 z-20">
+  <nav class="hidden">
     <button data-tab="chat" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-[11px] font-semibold transition">
       <i data-lucide="messages-square" class="w-4 h-4"></i>
       <span>Chat</span>
@@ -515,49 +668,68 @@
   </nav>
 
   <!-- Modal: Add / Edit Bot (with Per-Bot Model Picker) -->
-  <div id="botModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="botModalTitle" class="text-base font-bold text-white">Create New Bot</h3>
-        <button id="btnCloseBotModal" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-elevated">
+  <div id="botModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-[390px] rounded-[32px] bg-[#161618] border border-white/[0.08] p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="relative flex items-center justify-center mb-4">
+        <button id="btnCloseBotModal" type="button" class="absolute left-0 w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-neutral-300 hover:text-white hover:bg-white/[0.12] transition" aria-label="Close">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
+        <h3 id="botModalTitle" class="text-base font-bold text-white tracking-tight">Create new Bot</h3>
       </div>
-      <form id="botForm" class="space-y-3">
+
+      <form id="botForm" class="space-y-4">
         <input id="botEditId" type="hidden" />
-        <div class="grid grid-cols-3 gap-2">
-          <div class="col-span-2 space-y-1">
-            <label for="botNameInput" class="block text-xs font-semibold text-gray-300">Bot Name</label>
-            <input id="botNameInput" type="text" placeholder="e.g. Thumbnail Designer" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" required />
+        <input id="botShapeInput" type="hidden" value="splat" />
+        <input id="botHexInput" type="hidden" value="#00C86B" />
+        <input id="botEyesInput" type="hidden" value="pills" />
+        <input id="botColorInput" type="hidden" value="emerald" />
+        <input id="botIconInput" type="hidden" value="bot" />
+
+        <!-- Big Live Mascot Preview -->
+        <div class="flex flex-col items-center justify-center py-2">
+          <div id="botMascotPreview" class="w-32 h-32 flex items-center justify-center transition-transform duration-200"></div>
+        </div>
+
+        <!-- Name Your Bot -->
+        <div>
+          <input id="botNameInput" type="text" placeholder="Name your Bot" class="w-full rounded-2xl bg-[#222225] border border-white/[0.08] px-4 py-3.5 text-center text-base font-semibold text-white placeholder-neutral-500 focus:border-white/30 focus:outline-none transition" required />
+        </div>
+
+        <!-- Shape Picker Grid -->
+        <div id="botShapeGrid" class="grid grid-cols-5 gap-2 place-items-center py-1"></div>
+
+        <!-- Color Swatches + Custom Color Picker -->
+        <div id="botColorSwatches" class="flex flex-wrap items-center justify-center gap-2.5 pt-1"></div>
+
+        <!-- Eye Expression Row -->
+        <div class="flex items-center justify-center gap-1.5 pt-0.5" id="botEyesPicker"></div>
+
+        <!-- Collapsible Role & System Instructions -->
+        <div class="pt-1">
+          <button id="btnToggleBotAdvanced" type="button" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.07] text-xs font-medium text-neutral-300 hover:bg-white/[0.07] transition">
+            <span>Role, model &amp; instructions (optional)</span>
+            <i id="botAdvancedChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-neutral-400 transition-transform"></i>
+          </button>
+          <div id="botAdvancedFields" class="hidden mt-2.5 space-y-2.5 p-3 rounded-2xl bg-[#1E1E21] border border-white/[0.06]">
+            <div class="space-y-1">
+              <label for="botRoleInput" class="block text-[11px] font-semibold text-neutral-400">Short Role</label>
+              <input id="botRoleInput" type="text" placeholder="e.g. Viral Shorts & Hook Specialist" class="w-full rounded-xl bg-[#141416] border border-white/[0.08] px-3 py-2 text-xs text-white focus:border-white/30 focus:outline-none" />
+            </div>
+            <div class="space-y-1">
+              <label for="botModelInput" class="block text-[11px] font-semibold text-neutral-400">Model Override (Optional)</label>
+              <input id="botModelInput" type="text" placeholder="Leave blank for active provider default" class="w-full rounded-xl bg-[#141416] border border-white/[0.08] px-3 py-2 text-[11px] font-mono text-white focus:border-white/30 focus:outline-none" />
+            </div>
+            <div class="space-y-1">
+              <label for="botPromptInput" class="block text-[11px] font-semibold text-neutral-400">System Instructions</label>
+              <textarea id="botPromptInput" rows="3" placeholder="Tell this bot what job it owns and how to reply..." class="w-full rounded-xl bg-[#141416] border border-white/[0.08] px-3 py-2 text-xs text-white focus:border-white/30 focus:outline-none resize-none"></textarea>
+            </div>
           </div>
-          <div class="space-y-1">
-            <label for="botColorInput" class="block text-xs font-semibold text-gray-300">Color</label>
-            <select id="botColorInput" class="w-full rounded-xl bg-elevated border border-borderdark px-2.5 py-2 text-sm text-white focus:border-ambermask focus:outline-none">
-              <option value="blue">Blue</option>
-              <option value="amber">Amber</option>
-              <option value="emerald">Green</option>
-              <option value="purple">Purple</option>
-              <option value="rose">Red</option>
-              <option value="cyan">Cyan</option>
-            </select>
-          </div>
         </div>
-        <div class="space-y-1">
-          <label for="botRoleInput" class="block text-xs font-semibold text-gray-300">Short Role</label>
-          <input id="botRoleInput" type="text" placeholder="e.g. Viral Shorts & Hook Specialist" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" required />
-        </div>
-        <div class="space-y-1">
-          <label for="botModelInput" class="block text-xs font-semibold text-gray-300">Model Override (Optional — leave blank for Default)</label>
-          <input id="botModelInput" type="text" placeholder="e.g. openrouter/free or nvidia/nemotron-3-nano-30b-a3b:free" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-xs font-mono text-white focus:border-ambermask focus:outline-none" />
-          <p class="text-[11px] text-gray-400">Auto-falls back to <code>openrouter/free</code> if this model hits a 429 rate limit.</p>
-        </div>
-        <div class="space-y-1">
-          <label for="botPromptInput" class="block text-xs font-semibold text-gray-300">System Instructions</label>
-          <textarea id="botPromptInput" rows="4" placeholder="Tell this bot exactly what job it owns and how to format its output..." class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none resize-none" required></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button id="btnCancelBotModal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:bg-elevated">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200">Save Bot</button>
+
+        <!-- Submit Button -->
+        <div class="pt-1 flex items-center gap-2">
+          <button id="btnCancelBotModal" type="button" class="hidden px-4 py-3 rounded-full text-xs font-semibold text-neutral-400 hover:text-white hover:bg-white/[0.06]">Cancel</button>
+          <button id="btnSaveBotSubmit" type="submit" class="w-full py-3.5 rounded-full text-sm font-bold bg-[#E5E5E7] text-[#111113] hover:bg-white active:scale-[0.99] transition shadow-lg">Create</button>
         </div>
       </form>
     </div>
@@ -722,6 +894,31 @@
     </div>
   </div>
 
+  <!-- Modal: Hands-Free Voice Orb Mode -->
+  <div id="voiceOrbModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-6">
+    <div class="w-full max-w-md flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs font-bold uppercase tracking-wider text-neutral-300">Hands-Free Voice Mode</span>
+      </div>
+      <button id="btnCloseVoiceOrb" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-elevated text-neutral-200 border border-borderdark hover:text-white">Exit</button>
+    </div>
+
+    <div class="flex flex-col items-center gap-6 my-auto w-full max-w-md text-center">
+      <button id="btnVoiceOrbTap" type="button" class="w-44 h-44 rounded-full bg-white text-black flex flex-col items-center justify-center gap-2 shadow-[0_0_60px_rgba(255,255,255,0.25)] hover:scale-105 active:scale-95 transition">
+        <i data-lucide="mic" class="w-10 h-10"></i>
+        <span id="voiceOrbLabel" class="text-xs font-bold uppercase tracking-wider">Tap to Talk</span>
+      </button>
+      <p id="voiceOrbStatus" class="text-sm text-neutral-300 max-w-xs leading-relaxed">Tap the orb, speak your command, and your squad will reply aloud.</p>
+      <div id="voiceOrbReplyBox" class="hidden w-full rounded-2xl bg-surface border border-borderdark p-4 text-left text-xs text-neutral-200 max-h-40 overflow-y-auto whitespace-pre-wrap"></div>
+    </div>
+
+    <form id="voiceOrbFallbackForm" class="w-full max-w-md flex items-center gap-2">
+      <input id="voiceOrbTextInput" type="text" placeholder="Or type a quick command here..." class="flex-1 rounded-full bg-surface border border-borderdark px-4 py-2.5 text-xs text-white placeholder-neutral-500 focus:border-white/40 focus:outline-none" />
+      <button type="submit" class="px-4 py-2.5 rounded-full text-xs font-bold bg-white text-black hover:bg-neutral-200">Send</button>
+    </form>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
     <div id="toastInner" class="px-4 py-2 rounded-full bg-elevated border border-ambermask/50 text-xs font-semibold text-white shadow-xl"></div>
@@ -732,20 +929,127 @@
       const STORAGE_KEY = 'maskos_studio_v4';
 
       const COLOR_STYLES = {
-        blue:    { badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',    dot: 'bg-blue-400',    ring: 'border-blue-500/40' },
-        amber:   { badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', dot: 'bg-amber-400',   ring: 'border-amber-500/40' },
-        emerald: { badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', dot: 'bg-emerald-400', ring: 'border-emerald-500/40' },
-        purple:  { badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30', dot: 'bg-purple-400', ring: 'border-purple-500/40' },
-        rose:    { badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',    dot: 'bg-rose-400',    ring: 'border-rose-500/40' },
-        cyan:    { badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',    dot: 'bg-cyan-400',    ring: 'border-cyan-500/40' }
+        blue:    { badge: 'bg-sky-500/15 text-sky-300 border-sky-400/35',       avatar: 'bg-gradient-to-br from-sky-500/30 to-blue-600/10 text-sky-300 border-sky-400/40 shadow-[0_0_16px_rgba(56,189,248,0.2)]',       dot: 'bg-sky-400',     ring: 'border-sky-500/40' },
+        amber:   { badge: 'bg-amber-500/15 text-amber-300 border-amber-400/35', avatar: 'bg-gradient-to-br from-amber-400/30 to-orange-500/10 text-amber-300 border-amber-400/40 shadow-[0_0_16px_rgba(251,191,36,0.2)]', dot: 'bg-amber-400',   ring: 'border-amber-500/40' },
+        emerald: { badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35', avatar: 'bg-gradient-to-br from-emerald-400/30 to-teal-500/10 text-emerald-300 border-emerald-400/40 shadow-[0_0_16px_rgba(52,211,153,0.2)]', dot: 'bg-emerald-400', ring: 'border-emerald-500/40' },
+        purple:  { badge: 'bg-purple-500/15 text-purple-300 border-purple-400/35', avatar: 'bg-gradient-to-br from-purple-400/30 to-fuchsia-500/10 text-purple-300 border-purple-400/40 shadow-[0_0_16px_rgba(192,132,252,0.2)]', dot: 'bg-purple-400', ring: 'border-purple-500/40' },
+        rose:    { badge: 'bg-rose-500/15 text-rose-300 border-rose-400/35',    avatar: 'bg-gradient-to-br from-rose-500/30 to-pink-600/10 text-rose-300 border-rose-400/40 shadow-[0_0_16px_rgba(251,113,133,0.2)]',      dot: 'bg-rose-400',    ring: 'border-rose-500/40' },
+        cyan:    { badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/35',    avatar: 'bg-gradient-to-br from-cyan-400/30 to-sky-500/10 text-cyan-300 border-cyan-400/40 shadow-[0_0_16px_rgba(34,211,238,0.2)]',        dot: 'bg-cyan-400',    ring: 'border-cyan-500/40' }
       };
+
+      const MASCOT_SHAPES = [
+        { id: 'circle', label: 'Orb', svg: '<circle cx="50" cy="50" r="39" />' },
+        { id: 'cloud', label: 'Cloud', svg: '<path d="M29 74 H72 C83 74 90 66 90 56 C90 47 83 40 74 39 C71 26 59 19 46 21 C36 22 28 30 26 40 C17 42 10 49 10 58 C10 67 18 74 29 74 Z" />' },
+        { id: 'squircle', label: 'Squircle', svg: '<rect x="16" y="16" width="68" height="68" rx="18" transform="rotate(-12 50 50)" />' },
+        { id: 'star4', label: 'Star', svg: '<path d="M50 8 C59 31 69 41 92 50 C69 59 59 69 50 92 C41 69 31 59 8 50 C31 41 41 31 50 8 Z" />' },
+        { id: 'clover', label: 'Clover', svg: '<g transform="rotate(-12 50 50)"><circle cx="35" cy="35" r="22" /><circle cx="65" cy="35" r="22" /><circle cx="35" cy="65" r="22" /><circle cx="65" cy="65" r="22" /><rect x="33" y="33" width="34" height="34" /></g>' },
+        { id: 'heart', label: 'Heart', svg: '<path d="M50 86 C46 86 14 66 14 39 C14 23 26 14 39 14 C46 14 50 19 50 22 C50 19 54 14 61 14 C74 14 86 23 86 39 C86 66 54 86 50 86 Z" />' },
+        { id: 'flower', label: 'Flower', svg: '<g><circle cx="50" cy="24" r="18" /><circle cx="72" cy="37" r="18" /><circle cx="72" cy="63" r="18" /><circle cx="50" cy="76" r="18" /><circle cx="28" cy="63" r="18" /><circle cx="28" cy="37" r="18" /><circle cx="50" cy="50" r="22" /></g>' },
+        { id: 'drop', label: 'Drop', svg: '<path d="M50 10 C68 30 84 48 84 62 A34 34 0 1 1 16 62 C16 48 32 30 50 10 Z" />' },
+        { id: 'pill', label: 'Bean', svg: '<rect x="11" y="24" width="78" height="52" rx="26" transform="rotate(-14 50 50)" />' },
+        { id: 'triangle', label: 'Play', svg: '<path d="M26 18 C20 15 15 19 16 26 L23 76 C24 83 31 86 37 83 L82 58 C88 55 88 46 82 43 Z" />' },
+        { id: 'house', label: 'House', svg: '<path d="M47 13 C50 10 55 11 58 14 L82 37 C85 40 86 44 85 48 L79 77 C78 82 74 85 69 85 L31 83 C26 83 22 79 21 74 L17 45 C16 41 18 37 21 34 Z" />' },
+        { id: 'splat', label: 'Splat', svg: '<path d="M43 12 C52 8 61 15 65 23 C73 21 84 26 84 36 C84 42 80 46 83 52 C89 58 88 69 78 73 C71 76 68 83 61 88 C52 93 41 88 37 80 C29 83 19 78 18 68 C17 61 21 57 17 51 C11 45 12 34 21 29 C28 26 32 16 43 12 Z" />' },
+        { id: 'hex', label: 'Hex', svg: '<path d="M44 12 C48 10 52 10 56 12 L81 26 C85 28 87 32 87 36 L87 64 C87 68 85 72 81 74 L56 88 C52 90 48 90 44 88 L19 74 C15 72 13 68 13 64 L13 36 C13 32 15 28 19 26 Z" transform="rotate(-10 50 50)" />' },
+        { id: 'snow', label: 'Frost', svg: '<g stroke="currentColor" stroke-width="10" stroke-linecap="round"><line x1="50" y1="14" x2="50" y2="86" /><line x1="19" y1="32" x2="81" y2="68" /><line x1="81" y1="32" x2="19" y2="68" /><circle cx="50" cy="50" r="19" stroke="none" /></g>' },
+        { id: 'ghost', label: 'Ghost', svg: '<path d="M18 52 C18 26 32 13 50 13 C68 13 82 26 82 52 L82 78 C82 84 76 87 71 83 C66 79 62 79 58 83 C54 87 46 87 42 83 C38 79 34 79 29 83 C24 87 18 84 18 78 Z" />' },
+        { id: 'crown', label: 'Crown', svg: '<path d="M16 74 L12 34 C11 28 18 25 23 29 L35 40 L45 20 C48 15 54 15 57 20 L67 40 L79 29 C84 25 91 28 90 34 L86 74 C85 80 80 84 74 84 L28 84 C22 84 17 80 16 74 Z" />' }
+      ];
+
+      const MASCOT_COLORS = [
+        { hex: '#F5F5F7', key: 'blue', label: 'White' },
+        { hex: '#9A6B42', key: 'amber', label: 'Caramel' },
+        { hex: '#FF2D46', key: 'rose', label: 'Red' },
+        { hex: '#FF6B00', key: 'amber', label: 'Orange' },
+        { hex: '#FFA600', key: 'amber', label: 'Amber' },
+        { hex: '#00C86B', key: 'emerald', label: 'Green' },
+        { hex: '#00C7B7', key: 'cyan', label: 'Teal' },
+        { hex: '#2589FF', key: 'blue', label: 'Blue' },
+        { hex: '#9B6BFF', key: 'purple', label: 'Violet' },
+        { hex: '#FF3DA8', key: 'rose', label: 'Pink' },
+        { hex: '#7D828A', key: 'blue', label: 'Gray' }
+      ];
+
+      const MASCOT_EYES = [
+        { id: 'pills', label: 'Classic' },
+        { id: 'happy', label: 'Happy' },
+        { id: 'wink', label: 'Wink' },
+        { id: 'spark', label: 'Spark' }
+      ];
+
+      const BOT_DEFAULT_MASCOTS = {
+        scout: { shape: 'star4', hex: '#00C7B7', eyes: 'pills' },
+        director: { shape: 'squircle', hex: '#FFA600', eyes: 'pills' },
+        checker: { shape: 'hex', hex: '#00C86B', eyes: 'pills' },
+        packager: { shape: 'splat', hex: '#9B6BFF', eyes: 'pills' }
+      };
+
+      const COLOR_KEY_TO_HEX = {
+        blue: '#2589FF',
+        amber: '#FFA600',
+        emerald: '#00C86B',
+        purple: '#9B6BFF',
+        rose: '#FF2D46',
+        cyan: '#00C7B7'
+      };
+
+      function getEyeFillForHex(hex) {
+        const clean = (hex || '#00C86B').replace('#', '');
+        if (clean.length !== 6) return '#15171A';
+        const r = parseInt(clean.slice(0, 2), 16) / 255;
+        const g = parseInt(clean.slice(2, 4), 16) / 255;
+        const b = parseInt(clean.slice(4, 6), 16) / 255;
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return lum < 0.16 ? '#F5F5F7' : '#15171A';
+      }
+
+      function renderMascotSvg(shapeId, hexColor, eyesId, sizeCls) {
+        const shape = MASCOT_SHAPES.find(s => s.id === shapeId) || MASCOT_SHAPES[11];
+        const fill = hexColor || '#00C86B';
+        const eyeFill = getEyeFillForHex(fill);
+        let eyesSvg = '';
+        if (eyesId === 'happy') {
+          eyesSvg = `<g transform="rotate(-12 52 50)" fill="none" stroke="${eyeFill}" stroke-width="6.5" stroke-linecap="round"><path d="M35 53 Q41 42 47 53" /><path d="M55 53 Q61 42 67 53" /></g>`;
+        } else if (eyesId === 'wink') {
+          eyesSvg = `<g transform="rotate(-12 52 50)"><rect x="37" y="40" width="9" height="20" rx="4.5" fill="${eyeFill}" /><path d="M55 52 Q61 43 67 52" fill="none" stroke="${eyeFill}" stroke-width="6" stroke-linecap="round" /></g>`;
+        } else if (eyesId === 'spark') {
+          eyesSvg = `<g transform="rotate(-10 52 50)" fill="${eyeFill}"><path d="M41 39 L43.8 46.2 L51 49 L43.8 51.8 L41 59 L38.2 51.8 L31 49 L38.2 46.2 Z" /><path d="M61 39 L63.8 46.2 L71 49 L63.8 51.8 L61 59 L58.2 51.8 L51 49 L58.2 46.2 Z" /></g>`;
+        } else {
+          eyesSvg = `<g transform="rotate(-14 52 50)" fill="${eyeFill}"><rect x="38" y="39" width="9" height="21" rx="4.5" /><rect x="55" y="39" width="9" height="21" rx="4.5" /></g>`;
+        }
+        return `<svg viewBox="0 0 100 100" class="${sizeCls || 'w-full h-full'} shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]" style="color:${fill};fill:${fill}" aria-hidden="true">${shape.svg}${eyesSvg}</svg>`;
+      }
+
+      function getBotVisual(botOrId, colorKey, senderName) {
+        if (senderName === 'Chief of Staff') return { shape: 'crown', hex: '#F5F5F7', eyes: 'pills' };
+        let bot = (botOrId && typeof botOrId === 'object') ? botOrId : null;
+        if (!bot && typeof botOrId === 'string' && typeof state !== 'undefined' && state.bots) {
+          bot = state.bots.find(b => b.id === botOrId) || null;
+        }
+        const id = bot ? bot.id : (typeof botOrId === 'string' ? botOrId : '');
+        const def = BOT_DEFAULT_MASCOTS[id] || { shape: 'splat', hex: COLOR_KEY_TO_HEX[(bot && bot.color) || colorKey] || '#00C86B', eyes: 'pills' };
+        return {
+          shape: (bot && bot.shape) || def.shape,
+          hex: (bot && bot.hex) || def.hex,
+          eyes: (bot && bot.eyes) || def.eyes
+        };
+      }
+
+      function renderBotAvatarHtml(botOrId, colorKey, senderName, sizeCls, iconCls) {
+        const v = getBotVisual(botOrId, colorKey, senderName);
+        return `<div class="${sizeCls} flex items-center justify-center shrink-0">${renderMascotSvg(v.shape, v.hex, v.eyes, 'w-full h-full')}</div>`;
+      }
 
       const DEFAULT_BOTS = [
         {
           id: 'scout',
           name: 'Scout',
           role: 'Viral Topic & Lore Researcher',
-          color: 'blue',
+          color: 'cyan',
+          shape: 'star4',
+          hex: '#00C7B7',
+          eyes: 'pills',
+          icon: 'radar',
           model: '',
           active: true,
           systemPrompt: 'You are Scout, the Viral Topic & Comic Lore Researcher for @behindthemaskcomics. Give concise, high-impact briefs: (1) why the character is trending, (2) 1 shocking countable stat for a 10-second hook, and (3) 5 chronological beats (Day 1 -> Peak Power -> The Catch). Keep responses punchy and structured so Director can script immediately.'
@@ -755,6 +1059,10 @@
           name: 'Director',
           role: '2D Noir Script & Scene Director',
           color: 'amber',
+          shape: 'squircle',
+          hex: '#FFA600',
+          eyes: 'pills',
+          icon: 'clapperboard',
           model: '',
           active: true,
           systemPrompt: 'You are Director, the Script & Scene Director for @behindthemaskcomics. Turn Scout\'s brief into a fast-paced 60-second second-person ("You...") script for bold-outline 2D cartoon animation. Format 5-6 numbered scenes with BADGE (top-left time/place), VO (short punchy lines), VISUAL (pose/rim-light/speedlines), BANNER (1-3 word comic callout), and SFX.'
@@ -764,6 +1072,10 @@
           name: 'Checker',
           role: 'Comic Lore & Accuracy Auditor',
           color: 'emerald',
+          shape: 'hex',
+          hex: '#00C86B',
+          eyes: 'pills',
+          icon: 'shield-check',
           model: '',
           active: true,
           systemPrompt: 'You are Checker, the Comic Lore & Fact Auditor. Audit Director\'s script for canon accuracy (issues, dates, character origins) and copyright-safe phrasing. Keep it brief: list verified lore points, flag any fix needed, and end with STATUS: APPROVED or STATUS: NEEDS FIX.'
@@ -773,6 +1085,10 @@
           name: 'Packager',
           role: 'CTR Titles, HUD & Verdict Lead',
           color: 'purple',
+          shape: 'splat',
+          hex: '#9B6BFF',
+          eyes: 'pills',
+          icon: 'sparkles',
           model: '',
           active: true,
           systemPrompt: 'You are Packager, the YouTube Packaging & Retention Lead for @behindthemaskcomics. Based on the approved script, deliver: (1) 3 high-CTR "Your Life as..." titles, (2) the bottom-left live HUD meter concept tied to the hook stat, and (3) the final CASE FILE verdict stamp.'
@@ -870,10 +1186,33 @@
           prompt: 'Audit and pitch 5 viral "Your Life as {TOPIC}" title + 3-word thumbnail concepts optimized for 10%+ CTR with high curiosity gap.'
         },
         {
+          id: 'pb-1to4',
+          name: '1 Idea → 4 Pieces',
+          tag: 'Multiplier',
+          prompt: 'Turn "{TOPIC}" into 4 ready-to-post pieces in one shot: (1) 60s Long-Form Opener (BADGE/VO/VISUAL), (2) 30s YouTube Short/TikTok cut, (3) Community Poll + Pinned Comment, and (4) 3 High-CTR Title & Thumbnail angles.'
+        },
+        {
           id: 'pb-outlier',
           name: 'Viral Outlier Breakdown',
           tag: 'Research',
           prompt: 'Research why {TOPIC} is blowing up right now, extract the #1 psychological hook, and map 5 chronological story beats for a 16:9 comic documentary.'
+        }
+      ];
+
+      const DEFAULT_BRAND_KITS = [
+        {
+          id: 'bk-btm',
+          name: 'Behind the Mask (@behindthemaskcomics)',
+          palette: '#09090B obsidian, #EAB308 amber rim-light, #DC2626 noir red · Bebas Neue + Inter',
+          hook: 'You refused to wait 10 minutes for iron to cool—and sealed your face behind a mask forever.',
+          style: 'Graphic-Novel Noir 2D bold-outline cutouts, 16:9 cinematic dark framing, 3-5s cuts, second-person "Your Life as..." stakes, 0 filler.'
+        },
+        {
+          id: 'bk-ziggy',
+          name: 'Ziggy Penguin Shorts',
+          palette: '#0F172A deep navy, #38BDF8 ice blue, #FACC15 beak yellow · Bold rounded sans',
+          hook: 'Ziggy had 1 job in the aquarium—and somehow started a penguin riot.',
+          style: 'Blocky square-facet 3D game world, vertical 9:16, tight 2-3s comedic visual beats, punchy one-liners, twist ending.'
         }
       ];
 
@@ -914,6 +1253,10 @@
         approvalGate: true,
         webSearch: true,
         voiceOut: false,
+        rambleMode: false,
+        activeBrandKitId: 'bk-btm',
+        brandKits: DEFAULT_BRAND_KITS,
+        botStats: {},
         targetBotId: 'all',
         vaultFilter: 'all',
         lastSyncedAt: '',
@@ -924,12 +1267,19 @@
         playbooks: DEFAULT_PLAYBOOKS,
         episodes: DEFAULT_EPISODES,
         routines: DEFAULT_ROUTINES,
+        usage: { date: '', counts: { groq: 0, gemini: 0, openrouter: 0, custom: 0 } },
         settings: {
           provider: 'demo',
+          autoFailover: true,
+          groqKey: '',
+          groqModel: 'openai/gpt-oss-120b',
           openrouterKey: '',
           openrouterModel: 'openrouter/free',
           geminiKey: '',
-          geminiModel: 'gemini-2.5-flash',
+          geminiModel: 'gemini-3.8-flash',
+          customBaseUrl: '',
+          customKey: '',
+          customModel: '',
           ghRepo: 'Adbomber/btm-bot',
           ghWorkflow: 'render_full.yml',
           ghToken: '',
@@ -957,6 +1307,9 @@
             ...parsed,
             settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
           };
+          if (merged.settings.geminiModel === 'gemini-2.5-flash') {
+            merged.settings.geminiModel = 'gemini-3.8-flash';
+          }
           if (!Array.isArray(merged.rooms) || !merged.rooms.length) {
             merged.rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
             if (Array.isArray(parsed.messages) && parsed.messages.length) {
@@ -968,6 +1321,13 @@
           }
           if (!Array.isArray(merged.vault)) merged.vault = JSON.parse(JSON.stringify(DEFAULT_VAULT));
           if (!Array.isArray(merged.playbooks)) merged.playbooks = JSON.parse(JSON.stringify(DEFAULT_PLAYBOOKS));
+          if (!merged.playbooks.some(p => p.id === 'pb-1to4')) {
+            merged.playbooks.unshift(JSON.parse(JSON.stringify(DEFAULT_PLAYBOOKS[3])));
+          }
+          if (!Array.isArray(merged.brandKits) || !merged.brandKits.length) {
+            merged.brandKits = JSON.parse(JSON.stringify(DEFAULT_BRAND_KITS));
+          }
+          if (!merged.botStats || typeof merged.botStats !== 'object') merged.botStats = {};
           if (!Array.isArray(merged.episodes)) merged.episodes = JSON.parse(JSON.stringify(DEFAULT_EPISODES));
           if (!Array.isArray(merged.routines)) merged.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
           return merged;
@@ -1037,18 +1397,63 @@
         return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       }
 
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function ensureUsageToday() {
+        const today = getTodayKey();
+        if (!state.usage || state.usage.date !== today || !state.usage.counts) {
+          state.usage = { date: today, counts: { groq: 0, gemini: 0, openrouter: 0, custom: 0 } };
+        }
+        return state.usage.counts;
+      }
+
+      function bumpUsage(providerKey) {
+        const c = ensureUsageToday();
+        c[providerKey] = (c[providerKey] || 0) + 1;
+        saveState();
+        renderHeader();
+        renderUsageSummary();
+      }
+
+      function renderUsageSummary() {
+        const el = document.getElementById('dailyUsageSummary');
+        if (!el) return;
+        const c = ensureUsageToday();
+        el.textContent = `Today · Groq ${c.groq || 0}/1k · Gemini ${c.gemini || 0} · OR ${c.openrouter || 0}/50` + (c.custom ? ` · Custom ${c.custom}` : '');
+      }
+
+      function getConfiguredProviders() {
+        const s = state.settings;
+        const list = [];
+        if ((s.groqKey || '').trim()) list.push('groq');
+        if ((s.geminiKey || '').trim()) list.push('gemini');
+        if ((s.openrouterKey || '').trim()) list.push('openrouter');
+        if ((s.customBaseUrl || '').trim() && (s.customKey || '').trim() && (s.customModel || '').trim()) list.push('custom');
+        return list;
+      }
+
       function renderHeader() {
         const badge = document.getElementById('headerModeBadge');
         const p = state.settings.provider;
-        if (p === 'openrouter' && state.settings.openrouterKey.trim()) {
-          badge.textContent = 'OpenRouter Live';
-          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap';
+        const c = ensureUsageToday();
+        if (p === 'groq' && (state.settings.groqKey || '').trim()) {
+          badge.textContent = `Groq Live · ${c.groq || 0}/1k`;
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30 whitespace-nowrap hover:opacity-85 transition cursor-pointer';
+        } else if (p === 'openrouter' && state.settings.openrouterKey.trim()) {
+          badge.textContent = `OpenRouter · ${c.openrouter || 0}/50`;
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap hover:opacity-85 transition cursor-pointer';
         } else if (p === 'gemini' && state.settings.geminiKey.trim()) {
-          badge.textContent = 'Gemini Live';
-          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 whitespace-nowrap';
+          badge.textContent = `Gemini Live · ${c.gemini || 0}`;
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 whitespace-nowrap hover:opacity-85 transition cursor-pointer';
+        } else if (p === 'custom' && (state.settings.customBaseUrl || '').trim() && (state.settings.customKey || '').trim()) {
+          badge.textContent = `Custom Live · ${c.custom || 0}`;
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 whitespace-nowrap hover:opacity-85 transition cursor-pointer';
         } else {
           badge.textContent = 'Demo Mode';
-          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ambermask/15 text-ambermask border border-ambermask/30 whitespace-nowrap';
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ambermask/15 text-ambermask border border-ambermask/30 whitespace-nowrap hover:opacity-85 transition cursor-pointer';
         }
       }
 
@@ -1074,16 +1479,64 @@
         }).join('');
       }
 
+      let sidebarFilterActiveOnly = false;
+
+      function renderSidebarBots() {
+        const list = document.getElementById('sidebarBotList');
+        if (!list) return;
+        const isAllSel = state.tab === 'chat' && state.targetBotId === 'all';
+        let html = `
+          <button type="button" data-sidebar-bot="all" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl transition text-left ${isAllSel ? 'bg-[#222226] text-white' : 'text-neutral-200 hover:bg-white/[0.05]'}">
+            <div class="w-7 h-7 flex items-center justify-center shrink-0">${renderMascotSvg('circle', '#F5F5F7', 'pills', 'w-7 h-7')}</div>
+            <span class="text-[15px] font-semibold truncate flex-1">MaskOS Squad</span>
+            <span class="w-2 h-2 rounded-full ${isAllSel ? 'bg-blue-400' : 'bg-blue-500/60'} shrink-0"></span>
+          </button>`;
+
+        const visibleBots = sidebarFilterActiveOnly ? state.bots.filter(b => b.active) : state.bots;
+        visibleBots.forEach(b => {
+          const isSel = state.tab === 'chat' && state.targetBotId === b.id;
+          html += `
+            <button type="button" data-sidebar-bot="${escapeHtml(b.id)}" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl transition text-left ${isSel ? 'bg-[#222226] text-white' : 'text-neutral-200 hover:bg-white/[0.05]'}">
+              ${renderBotAvatarHtml(b, b.color, b.name, 'w-7 h-7', 'w-4 h-4')}
+              <span class="text-[15px] font-semibold truncate flex-1">${escapeHtml(b.name)}</span>
+              ${b.active ? '<span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>' : '<span class="w-2 h-2 rounded-full bg-neutral-700 shrink-0"></span>'}
+            </button>`;
+        });
+        list.innerHTML = html;
+
+        // Update centered Grok-Bot header & composer placeholder
+        const hdrAvatar = document.getElementById('chatHeaderBotAvatar');
+        const hdrName = document.getElementById('chatHeaderBotName');
+        const inputEl = document.getElementById('chatInput');
+        if (state.tab !== 'chat') {
+          const tabTitles = { bots: 'Bot Roster', memory: 'Shared Memory', vault: 'Saved Vault', studio: 'Board & Routines', settings: 'API & Render' };
+          if (hdrAvatar) hdrAvatar.innerHTML = renderMascotSvg('circle', '#F5F5F7', 'pills', 'w-6 h-6');
+          if (hdrName) hdrName.textContent = tabTitles[state.tab] || 'MaskOS';
+        } else if (state.targetBotId === 'all') {
+          if (hdrAvatar) hdrAvatar.innerHTML = renderMascotSvg('circle', '#F5F5F7', 'pills', 'w-7 h-7');
+          if (hdrName) hdrName.textContent = 'MaskOS Squad';
+          if (inputEl) inputEl.placeholder = 'Ask MaskOS Squad';
+        } else {
+          const bot = state.bots.find(b => b.id === state.targetBotId) || state.bots[0];
+          if (bot) {
+            if (hdrAvatar) hdrAvatar.innerHTML = renderBotAvatarHtml(bot, bot.color, bot.name, 'w-7 h-7', 'w-4 h-4');
+            if (hdrName) hdrName.textContent = bot.name;
+            if (inputEl) inputEl.placeholder = 'Ask ' + bot.name;
+          }
+        }
+      }
+
       function renderNav() {
         document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
         const activeView = document.getElementById('view-' + state.tab);
         if (activeView) activeView.classList.remove('hidden');
 
-        document.querySelectorAll('.nav-btn').forEach(btn => {
+        document.querySelectorAll('.nav-pill-btn').forEach(btn => {
           const isAct = btn.dataset.tab === state.tab;
-          btn.className = 'nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left ' +
-            (isAct ? 'bg-ambermask/15 text-ambermask border border-ambermask/30' : 'text-gray-300 hover:bg-elevated border border-transparent');
+          btn.className = 'nav-pill-btn w-6 h-6 rounded-full flex items-center justify-center transition ' +
+            (isAct ? 'bg-white text-black' : 'text-neutral-400 hover:text-white hover:bg-white/10');
         });
+        renderSidebarBots();
 
         document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
           const isAct = btn.dataset.tab === state.tab;
@@ -1096,13 +1549,12 @@
         document.getElementById('sidebarVaultCount').textContent = state.vault.length;
         document.getElementById('sidebarEpisodeCount').textContent = state.episodes.length;
         document.getElementById('sidebarRelayState').textContent = state.autoRelay ? 'AUTO-RELAY' : 'DIRECT';
-        document.getElementById('sidebarRelayState').className = 'text-[10px] font-bold ' + (state.autoRelay ? 'text-emerald-400' : 'text-gray-400');
+        document.getElementById('sidebarRelayState').className = 'hidden';
 
         const activeBotsWrap = document.getElementById('sidebarActiveBots');
-        activeBotsWrap.innerHTML = state.bots.filter(b => b.active).map(b => {
-          const st = COLOR_STYLES[b.color] || COLOR_STYLES.blue;
-          return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${st.badge}">${escapeHtml(b.name)}</span>`;
-        }).join('') || '<span class="text-[11px] text-gray-500">No active bots</span>';
+        activeBotsWrap.innerHTML = '<div class="flex items-center -space-x-2">' + (state.bots.filter(b => b.active).map(b =>
+          `<div title="${escapeHtml(b.name)}" class="w-8 h-8 rounded-full bg-[#141416] ring-2 ring-[#0B0B0D] p-1 flex items-center justify-center">${renderBotAvatarHtml(b, b.color, b.name, 'w-full h-full', 'w-3.5 h-3.5')}</div>`
+        ).join('') || '<span class="text-[11px] text-gray-500">No active bots</span>') + '</div>';
 
         renderRooms();
       }
@@ -1111,8 +1563,8 @@
         const relayBtn = document.getElementById('btnToggleRelay');
         const relayLabel = document.getElementById('relayBtnLabel');
         relayLabel.textContent = state.autoRelay ? 'Auto-Relay: ON' : 'Auto-Relay: OFF';
-        const pillOn = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition bg-white/10 text-white border-white/25';
-        const pillOff = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition bg-transparent text-neutral-500 border-borderdark hover:text-neutral-200';
+        const pillOn = 'w-full justify-between inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition bg-white/12 text-white border-white/25';
+        const pillOff = 'w-full justify-between inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition bg-transparent text-neutral-400 border-white/[0.08] hover:text-white hover:bg-white/[0.05]';
         relayBtn.className = state.autoRelay ? pillOn : pillOff;
 
         const appBtn = document.getElementById('btnToggleApproval');
@@ -1130,21 +1582,27 @@
         voLabel.textContent = state.voiceOut ? 'Voice: ON' : 'Voice: OFF';
         voBtn.className = state.voiceOut ? pillOn : pillOff;
 
+        const rambleBtn = document.getElementById('btnToggleRamble');
+        const rambleLabel = document.getElementById('rambleBtnLabel');
+        rambleLabel.textContent = state.rambleMode ? 'Ramble → Script: ON' : 'Ramble: OFF';
+        rambleBtn.className = state.rambleMode ? pillOn : pillOff;
+
         const chipsWrap = document.getElementById('botTargetChips');
         const allChipClass = state.targetBotId === 'all'
           ? 'bg-ambermask text-obsidian border-ambermask'
           : 'bg-elevated text-gray-300 border-borderdark hover:text-white';
 
-        let html = `<button type="button" data-target-bot="all" class="target-chip px-2.5 py-1 rounded-full text-xs font-semibold border transition ${allChipClass}">@All Squad</button>`;
+        let html = `<button type="button" data-target-bot="all" title="Run entire squad" class="target-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${allChipClass}"><i data-lucide="layers" class="w-3.5 h-3.5"></i><span>All</span></button>`;
         state.bots.forEach(b => {
-          const st = COLOR_STYLES[b.color] || COLOR_STYLES.blue;
           const isSel = state.targetBotId === b.id;
-          const cls = isSel ? st.badge + ' ring-1 ring-white/20' : 'bg-elevated text-gray-400 border-borderdark hover:text-gray-200';
-          html += `<button type="button" data-target-bot="${escapeHtml(b.id)}" class="target-chip px-2.5 py-1 rounded-full text-xs font-semibold border transition inline-flex items-center gap-1.5 ${cls}">
-            <span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>@${escapeHtml(b.name)}
+          html += `<button type="button" data-target-bot="${escapeHtml(b.id)}" title="${escapeHtml(b.name)} — ${escapeHtml(b.role)}" class="target-chip shrink-0 relative rounded-full p-1 transition ${isSel ? 'bg-white/12 ring-2 ring-white scale-105' : 'opacity-80 hover:opacity-100 hover:bg-white/[0.06] hover:scale-105'}">
+            ${renderBotAvatarHtml(b, b.color, b.name, 'w-8 h-8', 'w-4 h-4')}
           </button>`;
         });
+        html += `<button type="button" id="btnDockNewBot" title="Create new Bot" class="shrink-0 w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.09] text-neutral-400 hover:text-white hover:bg-white/[0.12] flex items-center justify-center transition"><i data-lucide="plus" class="w-4 h-4"></i></button>`;
         chipsWrap.innerHTML = html;
+        renderSidebarBots();
+        if (window.lucide) lucide.createIcons();
       }
 
       function renderMessages() {
@@ -1155,13 +1613,26 @@
 
         wrap.innerHTML = room.messages.map(m => {
           if (m.senderType === 'system') {
-            return `
-              <div class="max-w-3xl mx-auto rounded-2xl bg-surface border border-borderdark p-3.5 text-xs sm:text-sm text-gray-300 leading-relaxed">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-ambermask">MaskOS · #${escapeHtml(room.name)}</span>
-                  <span class="text-[10px] text-gray-500">${escapeHtml(m.timestamp || '')}</span>
+            const activeBk = typeof getActiveBrandKit === 'function' ? getActiveBrandKit() : null;
+            const heroBots = state.bots.filter(b => b.active).map(b => `
+              <button type="button" data-target-bot="${escapeHtml(b.id)}" class="target-chip group flex flex-col items-center gap-2 p-2.5 rounded-2xl hover:bg-white/[0.05] transition">
+                ${renderBotAvatarHtml(b, b.color, b.name, 'w-14 h-14 sm:w-16 sm:h-16 group-hover:scale-110 transition-transform duration-200', 'w-7 h-7')}
+                <span class="text-xs font-semibold text-neutral-200">${escapeHtml(b.name)}</span>
+              </button>
+            `).join('') + `
+              <button type="button" data-open-new-bot="1" class="group flex flex-col items-center gap-2 p-2.5 rounded-2xl hover:bg-white/[0.05] transition">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/[0.04] border border-dashed border-white/20 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:border-white/40 group-hover:scale-105 transition">
+                  <i data-lucide="plus" class="w-6 h-6"></i>
                 </div>
-                <div class="msg-content">${formatMarkdown(m.text)}</div>
+                <span class="text-xs font-medium text-neutral-400 group-hover:text-neutral-200">New Bot</span>
+              </button>`;
+            return `
+              <div class="max-w-xl mx-auto py-8 sm:py-14 text-center space-y-6">
+                <div class="space-y-1.5">
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-[11px] font-medium text-neutral-400">#${escapeHtml(room.name)} · ${activeBk ? escapeHtml(activeBk.name) : 'Studio'}</div>
+                  <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">What are we making today?</h2>
+                </div>
+                <div class="flex items-center justify-center gap-3 sm:gap-5 flex-wrap">${heroBots}</div>
               </div>`;
           }
 
@@ -1208,7 +1679,10 @@
                 <div class="max-w-[85%] rounded-2xl rounded-br-md bg-ambermask text-obsidian px-4 py-2.5 text-sm font-medium shadow">
                   ${attHtml}
                   <div class="whitespace-pre-wrap">${escapeHtml(m.text)}</div>
-                  <div class="text-[10px] text-obsidian/65 mt-1 text-right">${escapeHtml(m.timestamp || '')}</div>
+                  <div class="flex items-center justify-end gap-2 mt-1">
+                    <button type="button" data-save-skill="${escapeHtml(m.id)}" class="text-[10px] font-bold text-obsidian/75 hover:text-obsidian underline">+ Skill</button>
+                    <span class="text-[10px] text-obsidian/65">${escapeHtml(m.timestamp || '')}</span>
+                  </div>
                 </div>
               </div>`;
           }
@@ -1219,12 +1693,12 @@
             ? computePacingBadge(m.text || '')
             : '';
           return `
-            <div class="max-w-3xl mx-auto flex items-start gap-3">
-              <div class="w-8 h-8 rounded-full bg-elevated border border-borderdark flex items-center justify-center shrink-0 font-semibold text-xs text-white relative">
-                ${escapeHtml((m.senderName || 'B').slice(0, 2).toUpperCase())}
-                <span class="w-2 h-2 rounded-full ${st.dot} absolute -bottom-0.5 -right-0.5 ring-2 ring-obsidian"></span>
+            <div class="max-w-2xl mx-auto flex items-start gap-3">
+              <div class="relative shrink-0">
+                ${renderBotAvatarHtml(m.botId, m.color, m.senderName, 'w-10 h-10 rounded-full', 'w-4 h-4')}
+                <span class="w-2.5 h-2.5 rounded-full ${st.dot} absolute -bottom-0.5 -right-0.5 ring-2 ring-[#050507]"></span>
               </div>
-              <div class="flex-1 min-w-0 rounded-2xl bg-surface border border-borderdark p-4">
+              <div class="flex-1 min-w-0 rounded-2xl studio-card p-4">
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <div class="flex items-center gap-2 min-w-0 flex-wrap">
                     <span class="text-xs font-semibold text-white truncate">${escapeHtml(m.senderName)}</span>
@@ -1256,6 +1730,12 @@
                        <button type="button" data-speak-msg="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-neutral-400 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
                          <i data-lucide="volume-2" class="w-3 h-3"></i> Read Aloud
                        </button>
+                       <button type="button" data-roast-msg="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-orange-300 hover:text-orange-200 inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
+                         <i data-lucide="flame" class="w-3 h-3"></i> Roast
+                       </button>
+                       <button type="button" data-save-skill="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-neutral-400 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
+                         <i data-lucide="sparkles" class="w-3 h-3"></i> + Skill
+                       </button>
                        <button type="button" data-publish-msg="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-neutral-400 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
                          <i data-lucide="youtube" class="w-3 h-3"></i> Publish Kit
                        </button>
@@ -1275,12 +1755,10 @@
           const st = COLOR_STYLES[b.color] || COLOR_STYLES.blue;
           const modelBadge = b.model && b.model.trim() ? b.model.trim() : 'Default model';
           return `
-            <div class="rounded-2xl bg-surface border border-borderdark p-4 flex flex-col gap-3">
+            <div class="rounded-2xl studio-card p-4 flex flex-col gap-3">
               <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl border ${st.badge} flex items-center justify-center font-bold text-xs shrink-0">
-                    ${escapeHtml(b.name.slice(0, 2).toUpperCase())}
-                  </div>
+                <div class="flex items-center gap-3 min-w-0">
+                  ${renderBotAvatarHtml(b, b.color, b.name, 'w-14 h-14 rounded-2xl', 'w-6 h-6')}
                   <div class="min-w-0">
                     <h3 class="text-sm font-bold text-white truncate">${escapeHtml(b.name)}</h3>
                     <p class="text-xs text-gray-400 truncate">${escapeHtml(b.role)}</p>
@@ -1290,8 +1768,14 @@
                   ${b.active ? 'Active' : 'Paused'}
                 </button>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-obsidian border border-borderdark text-gray-300 truncate">${escapeHtml(modelBadge)}</span>
+                ${(() => {
+                  const bs = (state.botStats && state.botStats[b.id]) || { runs: 0, approvals: 0 };
+                  return bs.runs > 0
+                    ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">${bs.runs} runs · ${bs.approvals || 0} approved</span>`
+                    : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-obsidian border border-borderdark text-neutral-500">Idle</span>`;
+                })()}
               </div>
               <p class="text-xs text-gray-300 line-clamp-3 leading-relaxed">${escapeHtml(b.systemPrompt)}</p>
               <div class="mt-auto pt-2 border-t border-borderdark flex items-center justify-end gap-2">
@@ -1300,6 +1784,7 @@
               </div>
             </div>`;
         }).join('');
+        if (window.lucide) lucide.createIcons();
       }
 
       function renderMemories() {
@@ -1570,7 +2055,10 @@
                 ${eps.map(ep => `
                   <div class="rounded-xl bg-obsidian border border-borderdark p-2.5 space-y-2">
                     <div class="flex items-start justify-between gap-1">
-                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${ep.channel === 'Ziggy' ? 'bg-cyan-500/15 text-cyan-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(ep.channel || 'BTM')}</span>
+                      <div class="flex items-center gap-1 flex-wrap">
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${ep.channel === 'Ziggy' ? 'bg-cyan-500/15 text-cyan-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(ep.channel || 'BTM')}</span>
+                        <button type="button" data-toggle-winner="${escapeHtml(ep.id)}" title="Mark as Channel Winner so bots study this format" class="text-[10px] font-bold px-1.5 py-0.5 rounded border transition ${ep.winner ? 'bg-amber-400/20 text-amber-300 border-amber-400/40' : 'bg-elevated text-neutral-500 border-borderdark hover:text-neutral-200'}">${ep.winner ? '★ Winner' : '☆ Win'}</button>
+                      </div>
                       <button type="button" data-del-ep="${escapeHtml(ep.id)}" class="text-gray-500 hover:text-red-400 text-xs">×</button>
                     </div>
                     <div class="text-xs font-semibold text-white leading-snug break-words">${escapeHtml(ep.title)}</div>
@@ -1613,23 +2101,34 @@
       function renderSettings() {
         const s = state.settings;
         document.getElementById('providerSelect').value = s.provider;
+        document.getElementById('autoFailoverInput').checked = s.autoFailover !== false;
+        document.getElementById('groqKeyInput').value = s.groqKey || '';
+        document.getElementById('groqModelInput').value = s.groqModel || 'openai/gpt-oss-120b';
         document.getElementById('orKeyInput').value = s.openrouterKey;
         document.getElementById('orModelInput').value = s.openrouterModel || 'openrouter/free';
         document.getElementById('geminiKeyInput').value = s.geminiKey;
-        document.getElementById('geminiModelInput').value = s.geminiModel || 'gemini-2.5-flash';
+        document.getElementById('geminiModelInput').value = s.geminiModel || 'gemini-3.8-flash';
+        document.getElementById('customBaseUrlInput').value = s.customBaseUrl || '';
+        document.getElementById('customKeyInput').value = s.customKey || '';
+        document.getElementById('customModelInput').value = s.customModel || '';
         document.getElementById('ghRepoInput').value = s.ghRepo || '';
         document.getElementById('ghWorkflowInput').value = s.ghWorkflow || '';
         document.getElementById('ghTokenInput').value = s.ghToken || '';
         document.getElementById('ghSyncPathInput').value = s.ghSyncPath || 'maskos_sync.json';
         document.getElementById('webhookUrlInput').value = s.webhookUrl || '';
         document.getElementById('syncLastTime').textContent = state.lastSyncedAt ? 'Synced ' + state.lastSyncedAt : 'Not synced yet';
+        renderUsageSummary();
         syncProviderFields();
       }
 
       function syncProviderFields() {
         const p = document.getElementById('providerSelect').value;
+        document.getElementById('groqFields').classList.toggle('hidden', p !== 'groq');
         document.getElementById('openrouterFields').classList.toggle('hidden', p !== 'openrouter');
         document.getElementById('geminiFields').classList.toggle('hidden', p !== 'gemini');
+        document.getElementById('customFields').classList.toggle('hidden', p !== 'custom');
+        document.getElementById('liveModelFetcherBox').classList.toggle('hidden', p === 'demo');
+        document.getElementById('fetchedModelsSelect').classList.add('hidden');
       }
 
       function renderAll() {
@@ -1639,6 +2138,7 @@
         renderMessages();
         renderBots();
         renderMemories();
+        renderBrandKit();
         renderVault();
         renderStudio();
         renderPlaybooks();
@@ -1647,10 +2147,33 @@
         if (window.lucide) lucide.createIcons();
       }
 
+      function getActiveBrandKit() {
+        const kits = Array.isArray(state.brandKits) && state.brandKits.length ? state.brandKits : DEFAULT_BRAND_KITS;
+        return kits.find(k => k.id === state.activeBrandKitId) || kits[0];
+      }
+
+      function renderBrandKit() {
+        const sel = document.getElementById('brandKitSelect');
+        if (!sel) return;
+        const kits = Array.isArray(state.brandKits) && state.brandKits.length ? state.brandKits : DEFAULT_BRAND_KITS;
+        sel.innerHTML = kits.map(k => `<option value="${escapeHtml(k.id)}">${escapeHtml(k.name)}</option>`).join('');
+        const bk = getActiveBrandKit();
+        sel.value = bk.id;
+        document.getElementById('bkPaletteInput').value = bk.palette || '';
+        document.getElementById('bkHookInput').value = bk.hook || '';
+        document.getElementById('bkStyleInput').value = bk.style || '';
+      }
+
       function buildMemoryBlock() {
+        const bk = getActiveBrandKit();
+        const bkStr = bk ? `\n\nACTIVE BRAND KIT (${bk.name}):\n- Palette/Type: ${bk.palette}\n- Style/Pacing: ${bk.style}\n- Signature Hook Reference: "${bk.hook}"` : '';
+        const winners = (state.episodes || []).filter(e => e.winner);
+        const winStr = winners.length
+          ? '\n\nPROVEN CHANNEL WINNERS (model hooks, pacing & titles after these):\n' + winners.map(w => `- [${w.channel || 'BTM'}] ${w.title}`).join('\n')
+          : '';
         const activeMems = state.memories.filter(m => m.enabled);
-        if (!activeMems.length) return '';
-        return '\n\nSHARED TEAM MEMORY:\n' + activeMems.map(m => `- ${m.title}: ${m.content}`).join('\n');
+        const memStr = activeMems.length ? '\n\nSHARED TEAM MEMORY:\n' + activeMems.map(m => `- ${m.title}: ${m.content}`).join('\n') : '';
+        return bkStr + winStr + memStr;
       }
 
       function buildConversationContext(maxItems) {
@@ -1737,10 +2260,58 @@
         }
       }
 
+      async function fetchGroqOnce(model, sys, userMsg, signal) {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          signal,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + (state.settings.groqKey || '').trim()
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.7,
+            max_tokens: 900,
+            messages: [
+              { role: 'system', content: sys },
+              { role: 'user', content: userMsg }
+            ]
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          const e = new Error(`Groq HTTP ${res.status}: ${errText.slice(0, 140)}`);
+          e.status = res.status;
+          throw e;
+        }
+        const data = await res.json();
+        return data?.choices?.[0]?.message?.content?.trim() || '(No response returned)';
+      }
+
+      async function callGroq(bot, userGoal, attachments, signal) {
+        const sys = bot.systemPrompt + buildMemoryBlock();
+        const thread = buildConversationContext(6);
+        const userMsg = `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nNow respond in-character as ${bot.name} (${bot.role}) to advance: "${userGoal}". Keep it sharp and actionable.`;
+        const primaryModel = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.groqModel || 'openai/gpt-oss-120b').trim();
+        const fallbackModel = 'openai/gpt-oss-20b';
+
+        try {
+          const text = await fetchGroqOnce(primaryModel, sys, userMsg, signal);
+          return { text, sources: [], modelUsed: primaryModel };
+        } catch (err) {
+          if ((err.status === 429 || err.status === 503 || err.status === 404 || err.status === 400) && primaryModel !== fallbackModel && !signal.aborted) {
+            showToast(`${bot.name}: auto-fallback → ${fallbackModel}`);
+            const fbText = await fetchGroqOnce(fallbackModel, sys, userMsg, signal);
+            return { text: fbText, sources: [], modelUsed: fallbackModel + ' (fallback)' };
+          }
+          throw err;
+        }
+      }
+
       async function callGemini(bot, userGoal, attachments, signal) {
         const sys = bot.systemPrompt + buildMemoryBlock();
         const thread = buildConversationContext(8);
-        const model = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.geminiModel || 'gemini-2.5-flash').trim();
+        const model = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.geminiModel || 'gemini-3.8-flash').trim();
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.settings.geminiKey.trim())}`;
         const parts = [{ text: `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nRespond as ${bot.name} (${bot.role}) for: "${userGoal}".` }];
         (attachments || []).filter(a => a.kind === 'image' && a.dataUrl).forEach(a => {
@@ -1748,24 +2319,41 @@
           const b64 = commaIdx !== -1 ? a.dataUrl.slice(commaIdx + 1) : '';
           if (b64) parts.push({ inlineData: { mimeType: a.mimeType || 'image/jpeg', data: b64 } });
         });
-        const body = {
+        const baseBody = {
           systemInstruction: { parts: [{ text: sys }] },
           contents: [{ role: 'user', parts }]
         };
         const wantWeb = state.webSearch && (bot.id === 'scout' || bot.id === 'checker' || state.targetBotId === bot.id);
-        if (wantWeb) body.tools = [{ google_search: {} }];
 
-        const res = await fetch(url, {
-          method: 'POST',
-          signal,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 140)}`);
+        async function runGeminiReq(withWeb) {
+          const body = withWeb ? { ...baseBody, tools: [{ google_search: {} }] } : baseBody;
+          const res = await fetch(url, {
+            method: 'POST',
+            signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            const e = new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 140)}`);
+            e.status = res.status;
+            throw e;
+          }
+          return res.json();
         }
-        const data = await res.json();
+
+        let data;
+        let usedWeb = wantWeb;
+        try {
+          data = await runGeminiReq(wantWeb);
+        } catch (err) {
+          if (wantWeb && (err.status === 400 || err.status === 403) && !signal.aborted) {
+            usedWeb = false;
+            data = await runGeminiReq(false);
+          } else {
+            throw err;
+          }
+        }
         const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
         const sources = chunks
           .filter(c => c.web?.uri)
@@ -1774,7 +2362,7 @@
         return {
           text: data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '(No response returned)',
           sources,
-          modelUsed: model + (wantWeb ? ' · web' : '')
+          modelUsed: model + (usedWeb ? ' · web' : '')
         };
       }
 
@@ -1871,8 +2459,49 @@
           return;
         }
 
-        const useOpenRouter = state.settings.provider === 'openrouter' && state.settings.openrouterKey.trim();
-        const useGemini = state.settings.provider === 'gemini' && state.settings.geminiKey.trim();
+        async function callCustom(bot, userGoal, attachments, signal) {
+          const sys = bot.systemPrompt + buildMemoryBlock();
+          const thread = buildConversationContext(6);
+          const userMsg = `Current squad thread:\n${thread}${formatAttachmentText(attachments)}\n\nNow respond in-character as ${bot.name} (${bot.role}) to advance: "${userGoal}". Keep it sharp and actionable.`;
+          const model = (bot.model && bot.model.trim()) ? bot.model.trim() : (state.settings.customModel || '').trim();
+          const url = (state.settings.customBaseUrl || '').trim();
+          const res = await fetch(url, {
+            method: 'POST',
+            signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + (state.settings.customKey || '').trim()
+            },
+            body: JSON.stringify({
+              model,
+              temperature: 0.7,
+              messages: [
+                { role: 'system', content: sys },
+                { role: 'user', content: userMsg }
+              ]
+            })
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`Custom HTTP ${res.status}: ${errText.slice(0, 140)}`);
+          }
+          const data = await res.json();
+          return { text: data?.choices?.[0]?.message?.content?.trim() || '(No response returned)', sources: [], modelUsed: model };
+        }
+
+        function buildProviderChain() {
+          const configured = getConfiguredProviders();
+          const p = state.settings.provider;
+          if (p === 'demo' || !configured.length) return [];
+          const ordered = [];
+          if (configured.includes(p)) ordered.push(p);
+          if (state.settings.autoFailover !== false) {
+            configured.forEach(c => { if (!ordered.includes(c)) ordered.push(c); });
+          }
+          return ordered;
+        }
+
+        const providerChain = buildProviderChain();
 
         let completedCount = 0;
         for (const bot of queue) {
@@ -1895,10 +2524,28 @@
 
           try {
             let resObj;
-            if (useOpenRouter) {
-              resObj = await callOpenRouter(bot, finalPrompt, atts, abortController.signal);
-            } else if (useGemini) {
-              resObj = await callGemini(bot, finalPrompt, atts, abortController.signal);
+            if (providerChain.length) {
+              let lastErr = null;
+              for (let pi = 0; pi < providerChain.length; pi++) {
+                const prov = providerChain[pi];
+                try {
+                  if (prov === 'groq') resObj = await callGroq(bot, finalPrompt, atts, abortController.signal);
+                  else if (prov === 'gemini') resObj = await callGemini(bot, finalPrompt, atts, abortController.signal);
+                  else if (prov === 'openrouter') resObj = await callOpenRouter(bot, finalPrompt, atts, abortController.signal);
+                  else if (prov === 'custom') resObj = await callCustom(bot, finalPrompt, atts, abortController.signal);
+                  bumpUsage(prov);
+                  if (pi > 0) {
+                    resObj.modelUsed = (resObj.modelUsed || prov) + ` (failover → ${prov})`;
+                    showToast(`${bot.name}: auto-failover → ${prov}`);
+                  }
+                  lastErr = null;
+                  break;
+                } catch (pErr) {
+                  if (abortController.signal.aborted) throw pErr;
+                  lastErr = pErr;
+                }
+              }
+              if (lastErr) throw lastErr;
             } else {
               await new Promise((resolve, reject) => {
                 const t = setTimeout(resolve, 650);
@@ -1914,6 +2561,9 @@
               room.messages[idx].modelUsed = resObj.modelUsed || '';
               room.messages[idx].sources = resObj.sources || [];
               room.messages[idx].timestamp = getNowTime();
+              if (!state.botStats) state.botStats = {};
+              if (!state.botStats[bot.id]) state.botStats[bot.id] = { runs: 0, approvals: 0 };
+              state.botStats[bot.id].runs += 1;
               completedCount++;
               if (state.voiceOut) speakText(resObj.text);
             }
@@ -2205,7 +2855,10 @@
         renderPendingAttachments();
         chatInput.value = '';
         chatInput.style.height = 'auto';
-        runSquad(val, null, toSend);
+        const finalVal = state.rambleMode
+          ? `[VOICE RAMBLE → SCRIPT MODE] Extract the strongest hook from my raw ramble below, keep my natural phrasing, and format it cleanly into BADGE / VO / VISUAL / BANNER / SFX scenes:\n\n"${val}"`
+          : val;
+        runSquad(finalVal, null, toSend);
       });
 
       document.getElementById('btnStopRun').addEventListener('click', () => {
@@ -2309,6 +2962,14 @@
 
       // Message & Approval Card actions
       document.getElementById('chatMessages').addEventListener('click', (e) => {
+        const heroBot = e.target.closest('[data-target-bot]');
+        if (heroBot) {
+          state.targetBotId = heroBot.dataset.targetBot;
+          saveState();
+          renderChatControls();
+          showToast('Talking directly to ' + state.targetBotId);
+          return;
+        }
         const room = getCurrentRoom();
         const copyBtn = e.target.closest('[data-copy-msg]');
         if (copyBtn) {
@@ -2358,6 +3019,32 @@
           if (msg) speakText(msg.text);
           return;
         }
+        const roastBtn = e.target.closest('[data-roast-msg]');
+        if (roastBtn) {
+          const msg = room.messages.find(m => m.id === roastBtn.dataset.roastMsg);
+          if (msg && !isRunning) {
+            const roastPrompt = `[COMMENTARY BOOTH — 3-CRITIC ROAST] Critique this draft brutally from 3 angles: (1) BORED VIEWER (would you scroll away in the first 5s?), (2) COMIC LORE NERD (any canon/fact gaps?), and (3) RETENTION EDITOR (cut dead weight and rewrite the weakest line). Keep each critic to 2 sharp bullets:\n\n${msg.text.slice(0, 1800)}`;
+            runSquad(roastPrompt, ['checker']);
+          }
+          return;
+        }
+        const skillBtn = e.target.closest('[data-save-skill]');
+        if (skillBtn) {
+          const msg = room.messages.find(m => m.id === skillBtn.dataset.saveSkill);
+          if (msg && msg.text) {
+            const shortTitle = msg.text.replace(/[#*`\n]+/g, ' ').trim().slice(0, 34) || 'Saved Skill';
+            state.playbooks.unshift({
+              id: 'pb-' + Date.now(),
+              name: shortTitle,
+              tag: 'Saved Skill',
+              prompt: msg.text.slice(0, 600)
+            });
+            saveState();
+            renderPlaybooks();
+            showToast('Saved to Playbooks as Skill ✓');
+          }
+          return;
+        }
         const pubBtn = e.target.closest('[data-publish-msg]');
         if (pubBtn) {
           const msg = room.messages.find(m => m.id === pubBtn.dataset.publishMsg);
@@ -2368,7 +3055,13 @@
         if (appRender) {
           const card = room.messages.find(m => m.id === appRender.dataset.approveRender);
           if (card) { card.resolved = true; card.resolvedText = 'Approved for Render ✓'; }
+          if (!state.botStats) state.botStats = {};
+          state.bots.filter(b => b.active).forEach(b => {
+            if (!state.botStats[b.id]) state.botStats[b.id] = { runs: 0, approvals: 0 };
+            state.botStats[b.id].approvals += 1;
+          });
           saveState();
+          renderBots();
           renderMessages();
           openRenderModal();
           return;
@@ -2420,46 +3113,266 @@
         copyText(md);
       });
 
-      // Bot Roster CRUD
+      // Bot Roster CRUD & Custom Mascot Studio
       const botModal = document.getElementById('botModal');
+      let modalShape = 'splat';
+      let modalHex = '#00C86B';
+      let modalEyes = 'pills';
+
+      function inferColorKeyFromHex(hex) {
+        const hit = MASCOT_COLORS.find(c => c.hex.toLowerCase() === (hex || '').toLowerCase());
+        if (hit) return hit.key;
+        return 'cyan';
+      }
+
+      function renderBotCreatorPickers() {
+        const preview = document.getElementById('botMascotPreview');
+        preview.innerHTML = renderMascotSvg(modalShape, modalHex, modalEyes, 'w-28 h-28');
+        preview.classList.remove('scale-95');
+        void preview.offsetWidth;
+        preview.classList.add('scale-100');
+
+        const shapeGrid = document.getElementById('botShapeGrid');
+        shapeGrid.innerHTML = MASCOT_SHAPES.map(sh => {
+          const sel = sh.id === modalShape;
+          return `<button type="button" data-pick-shape="${sh.id}" title="${sh.label}" class="w-12 h-12 rounded-2xl p-1.5 flex items-center justify-center transition ${sel ? 'bg-white/10 ring-2 ring-white/50 scale-105' : 'hover:bg-white/[0.06] opacity-85 hover:opacity-100'}">${renderMascotSvg(sh.id, modalHex, modalEyes, 'w-full h-full')}</button>`;
+        }).join('');
+
+        const swatchWrap = document.getElementById('botColorSwatches');
+        const isCustomHex = !MASCOT_COLORS.some(c => c.hex.toLowerCase() === modalHex.toLowerCase());
+        swatchWrap.innerHTML = MASCOT_COLORS.map(c => {
+          const sel = c.hex.toLowerCase() === modalHex.toLowerCase();
+          return `<button type="button" data-pick-hex="${c.hex}" title="${c.label}" class="w-8 h-8 rounded-full transition flex items-center justify-center ${sel ? 'ring-2 ring-white ring-offset-2 ring-offset-[#161618] scale-110' : 'hover:scale-110'}" style="background:${c.hex}"></button>`;
+        }).join('') + `
+          <label title="Custom color" class="relative w-8 h-8 rounded-full cursor-pointer flex items-center justify-center transition hover:scale-110 ${isCustomHex ? 'ring-2 ring-white ring-offset-2 ring-offset-[#161618] scale-110' : 'border border-white/20'}" style="background:${isCustomHex ? modalHex : 'conic-gradient(#ff2d46,#ffa600,#00c86b,#2589ff,#9b6bff,#ff3da8,#ff2d46)'}">
+            <input id="botCustomHexPicker" type="color" value="${modalHex}" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
+            <span class="text-[11px] font-bold text-black/80 drop-shadow">+</span>
+          </label>`;
+
+        const eyesWrap = document.getElementById('botEyesPicker');
+        eyesWrap.innerHTML = MASCOT_EYES.map(ey => {
+          const sel = ey.id === modalEyes;
+          return `<button type="button" data-pick-eyes="${ey.id}" class="px-3 py-1 rounded-full text-[11px] font-semibold border transition ${sel ? 'bg-white text-black border-white' : 'bg-white/[0.04] text-neutral-400 border-white/[0.08] hover:text-white'}">${ey.label}</button>`;
+        }).join('');
+
+        document.getElementById('botShapeInput').value = modalShape;
+        document.getElementById('botHexInput').value = modalHex;
+        document.getElementById('botEyesInput').value = modalEyes;
+        document.getElementById('botColorInput').value = inferColorKeyFromHex(modalHex);
+      }
+
+      document.getElementById('botShapeGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-shape]');
+        if (!btn) return;
+        modalShape = btn.dataset.pickShape;
+        renderBotCreatorPickers();
+      });
+
+      document.getElementById('botColorSwatches').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-hex]');
+        if (!btn) return;
+        modalHex = btn.dataset.pickHex;
+        renderBotCreatorPickers();
+      });
+
+      document.getElementById('botColorSwatches').addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'botCustomHexPicker') {
+          modalHex = e.target.value;
+          renderBotCreatorPickers();
+        }
+      });
+
+      document.getElementById('botEyesPicker').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-eyes]');
+        if (!btn) return;
+        modalEyes = btn.dataset.pickEyes;
+        renderBotCreatorPickers();
+      });
+
+      document.getElementById('btnToggleBotAdvanced').addEventListener('click', () => {
+        const fields = document.getElementById('botAdvancedFields');
+        const chev = document.getElementById('botAdvancedChevron');
+        const hidden = fields.classList.toggle('hidden');
+        if (chev) chev.style.transform = hidden ? '' : 'rotate(180deg)';
+      });
+
       function openBotModal(bot) {
-        document.getElementById('botModalTitle').textContent = bot ? 'Edit Bot' : 'Create New Bot';
+        document.getElementById('botModalTitle').textContent = bot ? 'Edit Bot' : 'Create new Bot';
+        document.getElementById('btnSaveBotSubmit').textContent = bot ? 'Save Changes' : 'Create';
         document.getElementById('botEditId').value = bot ? bot.id : '';
         document.getElementById('botNameInput').value = bot ? bot.name : '';
         document.getElementById('botRoleInput').value = bot ? bot.role : '';
-        document.getElementById('botColorInput').value = bot ? bot.color : 'cyan';
         document.getElementById('botModelInput').value = bot ? (bot.model || '') : '';
         document.getElementById('botPromptInput').value = bot ? bot.systemPrompt : '';
+
+        const vis = bot ? getBotVisual(bot, bot.color, bot.name) : { shape: 'splat', hex: '#00C86B', eyes: 'pills' };
+        modalShape = vis.shape;
+        modalHex = vis.hex;
+        modalEyes = vis.eyes;
+        renderBotCreatorPickers();
+
+        // Keep advanced fields collapsed for fresh bots, open when editing
+        const adv = document.getElementById('botAdvancedFields');
+        const chev = document.getElementById('botAdvancedChevron');
+        if (bot) { adv.classList.remove('hidden'); if (chev) chev.style.transform = 'rotate(180deg)'; }
+        else { adv.classList.add('hidden'); if (chev) chev.style.transform = ''; }
+
         botModal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
       }
       function closeBotModal() { botModal.classList.add('hidden'); }
 
       document.getElementById('btnAddBot').addEventListener('click', () => openBotModal(null));
+
+      // Grok-Bot Minimalist Sidebar, Drawer, Centered Bot Menu & Composer '+' Wiring
+      const appSidebar = document.getElementById('appSidebar');
+      const mobileBackdrop = document.getElementById('mobileSidebarBackdrop');
+      function openMobileSidebar() {
+        if (!appSidebar) return;
+        appSidebar.classList.remove('-translate-x-full');
+        if (mobileBackdrop) mobileBackdrop.classList.remove('hidden');
+      }
+      function closeMobileSidebar() {
+        if (!appSidebar) return;
+        appSidebar.classList.add('-translate-x-full');
+        if (mobileBackdrop) mobileBackdrop.classList.add('hidden');
+      }
+      document.getElementById('btnOpenMobileSidebar')?.addEventListener('click', openMobileSidebar);
+      mobileBackdrop?.addEventListener('click', closeMobileSidebar);
+
+      document.getElementById('btnSidebarNewBot')?.addEventListener('click', () => {
+        closeMobileSidebar();
+        openBotModal(null);
+      });
+      document.getElementById('btnSidebarFilter')?.addEventListener('click', () => {
+        sidebarFilterActiveOnly = !sidebarFilterActiveOnly;
+        renderSidebarBots();
+        showToast(sidebarFilterActiveOnly ? 'Showing active bots only' : 'Showing all bots');
+      });
+
+      document.getElementById('sidebarBotList')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sidebar-bot]');
+        if (!btn) return;
+        state.targetBotId = btn.dataset.sidebarBot;
+        state.tab = 'chat';
+        saveState();
+        renderNav();
+        renderChatControls();
+        renderMessages();
+        closeMobileSidebar();
+      });
+
+      document.querySelectorAll('.nav-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.dataset.tab;
+          saveState();
+          renderNav();
+          closeMobileSidebar();
+        });
+      });
+
+      // Centered Bot Header Dropdown
+      const botHeaderMenu = document.getElementById('botHeaderMenu');
+      const composerPlusMenu = document.getElementById('composerPlusMenu');
+      document.getElementById('chatHeaderBotBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.tab !== 'chat') { state.tab = 'chat'; saveState(); renderNav(); return; }
+        botHeaderMenu?.classList.toggle('hidden');
+        composerPlusMenu?.classList.add('hidden');
+      });
+      document.getElementById('btnHeaderEditBot')?.addEventListener('click', () => {
+        botHeaderMenu?.classList.add('hidden');
+        const target = state.targetBotId !== 'all' ? state.bots.find(b => b.id === state.targetBotId) : state.bots[0];
+        openBotModal(target || null);
+      });
+
+      // Composer '+' Menu
+      document.getElementById('btnComposerPlus')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        composerPlusMenu?.classList.toggle('hidden');
+        botHeaderMenu?.classList.add('hidden');
+      });
+      document.getElementById('btnPlusPlaybooks')?.addEventListener('click', () => {
+        composerPlusMenu?.classList.add('hidden');
+        document.getElementById('btnOpenPlaybooks')?.click();
+      });
+      document.getElementById('btnPlusBrief')?.addEventListener('click', () => {
+        composerPlusMenu?.classList.add('hidden');
+        document.getElementById('btnChiefBrief')?.click();
+      });
+      document.getElementById('btnPlusRender')?.addEventListener('click', () => {
+        composerPlusMenu?.classList.add('hidden');
+        document.getElementById('btnQuickRender')?.click();
+      });
+      document.addEventListener('click', (e) => {
+        if (botHeaderMenu && !botHeaderMenu.contains(e.target) && !e.target.closest('#chatHeaderBotBtn')) botHeaderMenu.classList.add('hidden');
+        if (composerPlusMenu && !composerPlusMenu.contains(e.target) && !e.target.closest('#btnComposerPlus')) composerPlusMenu.classList.add('hidden');
+      });
+
+      // Smart Voice Orb / Send toggle (like Grok-Bot: waveform when empty, Send arrow when typing)
+      function syncComposerSendVoice() {
+        const inp = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('btnSend');
+        const voiceBtn = document.getElementById('btnOpenVoiceOrb');
+        if (!inp || !sendBtn || !voiceBtn) return;
+        const hasText = inp.value.trim().length > 0 || (typeof pendingAttachments !== 'undefined' && pendingAttachments.length > 0);
+        if (hasText) {
+          sendBtn.classList.remove('hidden');
+          sendBtn.classList.add('flex');
+          voiceBtn.classList.add('hidden');
+        } else {
+          sendBtn.classList.add('hidden');
+          sendBtn.classList.remove('flex');
+          voiceBtn.classList.remove('hidden');
+        }
+      }
+      document.getElementById('chatInput')?.addEventListener('input', syncComposerSendVoice);
+      document.getElementById('chatForm')?.addEventListener('submit', () => setTimeout(syncComposerSendVoice, 50));
+      syncComposerSendVoice();
+
       document.getElementById('btnCloseBotModal').addEventListener('click', closeBotModal);
       document.getElementById('btnCancelBotModal').addEventListener('click', closeBotModal);
+
+      // Allow opening Create New Bot directly from Avatar Dock '+' or Welcome Hero '+ New Bot'
+      document.getElementById('botTargetChips').addEventListener('click', (e) => {
+        if (e.target.closest('#btnDockNewBot')) {
+          e.stopPropagation();
+          openBotModal(null);
+        }
+      });
+      document.getElementById('chatMessages').addEventListener('click', (e) => {
+        if (e.target.closest('[data-open-new-bot]')) {
+          openBotModal(null);
+        }
+      });
 
       document.getElementById('botForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const id = document.getElementById('botEditId').value;
         const name = document.getElementById('botNameInput').value.trim();
-        const role = document.getElementById('botRoleInput').value.trim();
-        const color = document.getElementById('botColorInput').value;
+        if (!name) return;
+        const role = document.getElementById('botRoleInput').value.trim() || (name + ' Specialist');
+        const color = document.getElementById('botColorInput').value || 'cyan';
+        const shape = modalShape || 'splat';
+        const hex = modalHex || '#00C86B';
+        const eyes = modalEyes || 'pills';
+        const icon = document.getElementById('botIconInput').value || 'bot';
         const model = document.getElementById('botModelInput').value.trim();
-        const systemPrompt = document.getElementById('botPromptInput').value.trim();
-        if (!name || !role || !systemPrompt) return;
+        const systemPrompt = document.getElementById('botPromptInput').value.trim() || (`You are ${name}, a focused creative AI specialist on Abdiel's MaskOS studio team. Give sharp, concise, actionable help tailored to the active channel and room.`);
 
         if (id) {
           const idx = state.bots.findIndex(b => b.id === id);
-          if (idx !== -1) state.bots[idx] = { ...state.bots[idx], name, role, color, model, systemPrompt };
-          showToast('Bot updated');
+          if (idx !== -1) state.bots[idx] = { ...state.bots[idx], name, role, color, shape, hex, eyes, icon, model, systemPrompt };
+          showToast(name + ' updated');
         } else {
-          state.bots.push({ id: 'bot-' + Date.now(), name, role, color, model, active: true, systemPrompt });
-          showToast('Bot added to squad');
+          state.bots.push({ id: 'bot-' + Date.now(), name, role, color, shape, hex, eyes, icon, model, active: true, systemPrompt });
+          showToast(name + ' joined the squad!');
         }
         saveState();
         closeBotModal();
         renderBots();
         renderChatControls();
+        renderMessages();
         renderNav();
       });
 
@@ -2532,13 +3445,19 @@
         });
       });
 
-      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+      function persistSettingsFromForm(toastMsg) {
         state.settings = {
           provider: document.getElementById('providerSelect').value,
+          autoFailover: document.getElementById('autoFailoverInput').checked,
+          groqKey: document.getElementById('groqKeyInput').value.trim(),
+          groqModel: document.getElementById('groqModelInput').value.trim() || 'openai/gpt-oss-120b',
           openrouterKey: document.getElementById('orKeyInput').value.trim(),
           openrouterModel: document.getElementById('orModelInput').value.trim() || 'openrouter/free',
           geminiKey: document.getElementById('geminiKeyInput').value.trim(),
-          geminiModel: document.getElementById('geminiModelInput').value.trim() || 'gemini-2.5-flash',
+          geminiModel: document.getElementById('geminiModelInput').value.trim() || 'gemini-3.8-flash',
+          customBaseUrl: document.getElementById('customBaseUrlInput').value.trim(),
+          customKey: document.getElementById('customKeyInput').value.trim(),
+          customModel: document.getElementById('customModelInput').value.trim(),
           ghRepo: document.getElementById('ghRepoInput').value.trim(),
           ghWorkflow: document.getElementById('ghWorkflowInput').value.trim(),
           ghToken: document.getElementById('ghTokenInput').value.trim(),
@@ -2547,7 +3466,159 @@
         };
         saveState();
         renderHeader();
-        showToast('Settings saved');
+        renderUsageSummary();
+        if (toastMsg) showToast(toastMsg);
+      }
+
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        persistSettingsFromForm('Settings saved');
+      });
+
+      document.getElementById('headerModeBadge').addEventListener('click', () => {
+        const configured = getConfiguredProviders();
+        if (configured.length >= 2) {
+          const idx = configured.indexOf(state.settings.provider);
+          const next = configured[(idx + 1) % configured.length];
+          state.settings.provider = next;
+          saveState();
+          renderHeader();
+          renderSettings();
+          showToast(`Switched provider → ${next.toUpperCase()}`);
+        } else {
+          state.tab = 'settings';
+          saveState();
+          renderNav();
+          renderSettings();
+        }
+      });
+
+      [
+        ['groqKeyInput', 'groq', 'Groq'],
+        ['geminiKeyInput', 'gemini', 'Gemini'],
+        ['orKeyInput', 'openrouter', 'OpenRouter'],
+        ['customKeyInput', 'custom', 'Custom']
+      ].forEach(([inputId, prov, label]) => {
+        document.getElementById(inputId).addEventListener('change', (e) => {
+          if (e.target.value.trim() && document.getElementById('providerSelect').value === 'demo') {
+            document.getElementById('providerSelect').value = prov;
+            syncProviderFields();
+            persistSettingsFromForm(`Switched to ${label} Live`);
+          }
+        });
+      });
+
+      // Live Model Fetcher (future-proof for newly released models)
+      document.getElementById('btnFetchModels').addEventListener('click', async () => {
+        const p = document.getElementById('providerSelect').value;
+        const statusEl = document.getElementById('fetchModelsStatus');
+        const selEl = document.getElementById('fetchedModelsSelect');
+        statusEl.textContent = 'Fetching live models...';
+        try {
+          let ids = [];
+          if (p === 'groq') {
+            const key = document.getElementById('groqKeyInput').value.trim();
+            if (!key) throw new Error('Paste your Groq API key first.');
+            const res = await fetch('https://api.groq.com/openai/v1/models', { headers: { 'Authorization': 'Bearer ' + key } });
+            if (!res.ok) throw new Error('Groq HTTP ' + res.status);
+            const data = await res.json();
+            ids = (data.data || []).map(m => m.id).filter(Boolean).sort();
+          } else if (p === 'gemini') {
+            const key = document.getElementById('geminiKeyInput').value.trim();
+            if (!key) throw new Error('Paste your Gemini API key first.');
+            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
+            if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+            const data = await res.json();
+            ids = (data.models || [])
+              .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+              .map(m => (m.name || '').replace(/^models\//, ''))
+              .filter(Boolean)
+              .sort();
+          } else if (p === 'openrouter') {
+            const res = await fetch('https://openrouter.ai/api/v1/models');
+            if (!res.ok) throw new Error('OpenRouter HTTP ' + res.status);
+            const data = await res.json();
+            const freeIds = (data.data || []).map(m => m.id).filter(id => id && id.endsWith(':free')).sort();
+            ids = ['openrouter/free', ...freeIds];
+          } else if (p === 'custom') {
+            const base = document.getElementById('customBaseUrlInput').value.trim().replace(/\/chat\/completions\/?$/, '');
+            const key = document.getElementById('customKeyInput').value.trim();
+            if (!base || !key) throw new Error('Enter Custom URL and API key first.');
+            const res = await fetch(base + '/models', { headers: { 'Authorization': 'Bearer ' + key } });
+            if (!res.ok) throw new Error('Custom HTTP ' + res.status);
+            const data = await res.json();
+            ids = (data.data || []).map(m => m.id).filter(Boolean).sort();
+          }
+          if (!ids.length) throw new Error('No models returned.');
+          selEl.innerHTML = '<option value="">— Select a live model (' + ids.length + ' found) —</option>' +
+            ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(id)}</option>`).join('');
+          selEl.classList.remove('hidden');
+          statusEl.textContent = `Loaded ${ids.length} live models. Pick one to apply immediately.`;
+        } catch (err) {
+          statusEl.textContent = 'Could not fetch models: ' + err.message;
+        }
+      });
+
+      document.getElementById('fetchedModelsSelect').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val) return;
+        const p = document.getElementById('providerSelect').value;
+        if (p === 'groq') document.getElementById('groqModelInput').value = val;
+        else if (p === 'gemini') document.getElementById('geminiModelInput').value = val;
+        else if (p === 'openrouter') document.getElementById('orModelInput').value = val;
+        else if (p === 'custom') document.getElementById('customModelInput').value = val;
+        persistSettingsFromForm('Model updated → ' + val);
+      });
+
+      // Local Full Studio JSON Backup Export / Import (excludes API keys)
+      document.getElementById('btnExportBackupJson').addEventListener('click', () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          version: 6,
+          rooms: state.rooms,
+          bots: state.bots,
+          memories: state.memories,
+          vault: state.vault,
+          playbooks: state.playbooks,
+          episodes: state.episodes,
+          routines: state.routines
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'maskos-backup-' + getTodayKey() + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('Backup exported (API keys excluded)');
+      });
+
+      document.getElementById('btnImportBackupJson').addEventListener('click', () => {
+        document.getElementById('importBackupInput').click();
+      });
+
+      document.getElementById('importBackupInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (Array.isArray(parsed.rooms) && parsed.rooms.length) state.rooms = parsed.rooms;
+            if (Array.isArray(parsed.bots) && parsed.bots.length) state.bots = parsed.bots;
+            if (Array.isArray(parsed.memories)) state.memories = parsed.memories;
+            if (Array.isArray(parsed.vault)) state.vault = parsed.vault;
+            if (Array.isArray(parsed.playbooks)) state.playbooks = parsed.playbooks;
+            if (Array.isArray(parsed.episodes)) state.episodes = parsed.episodes;
+            if (Array.isArray(parsed.routines)) state.routines = parsed.routines;
+            if (!state.rooms.some(r => r.id === state.activeRoomId)) state.activeRoomId = state.rooms[0].id;
+            saveState();
+            renderAll();
+            showToast('Studio backup restored ✓');
+          } catch (err) {
+            showToast('Invalid backup JSON file');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
       });
 
       // Saved Vault CRUD
@@ -2772,6 +3843,59 @@
         showToast(state.voiceOut ? 'Voice Talk-Back ON' : 'Voice Talk-Back OFF');
       });
 
+      document.getElementById('btnToggleRamble').addEventListener('click', () => {
+        state.rambleMode = !state.rambleMode;
+        saveState();
+        renderChatControls();
+        showToast(state.rambleMode ? 'Ramble → Script Mode ON (talk or type freely)' : 'Ramble Mode OFF');
+      });
+
+      document.getElementById('btnChiefBrief').addEventListener('click', () => {
+        const room = getCurrentRoom();
+        const c = ensureUsageToday();
+        const bk = getActiveBrandKit();
+        const scripted = state.episodes.filter(e => e.stage === 'scripted');
+        const approved = state.episodes.filter(e => e.stage === 'approved');
+        const ideas = state.episodes.filter(e => e.stage === 'idea');
+        const topMoves = [];
+        if (approved.length) topMoves.push(`1) **Render Ready:** "${approved[0].title}" is Approved — tap **Render** to build the MP4.`);
+        if (scripted.length) topMoves.push(`${topMoves.length + 1}) **Roast & Approve:** "${scripted[0].title}" is Scripted — run **Roast** then approve.`);
+        if (ideas.length) topMoves.push(`${topMoves.length + 1}) **Kick Off Next Script:** "${ideas[0].title}" is waiting in Ideas — run **1 Idea → 4 Pieces**.`);
+        if (!topMoves.length) topMoves.push('1) Board is clear — pitch a fresh viral comic topic or Ziggy Short!');
+        const text = `**Chief of Staff Daily Brief**\n• **Active Brand Kit:** ${bk ? bk.name : 'Default'}\n• **Today's Free API Usage:** Groq ${c.groq || 0}/1,000 · Gemini ${c.gemini || 0} · OpenRouter ${c.openrouter || 0}/50\n• **Top Priority Moves:**\n${topMoves.join('\n')}`;
+        room.messages.push({
+          id: 'brief-' + Date.now(),
+          senderType: 'bot',
+          botId: 'scout',
+          senderName: 'Chief of Staff',
+          senderRole: 'Daily Studio Brief',
+          color: 'emerald',
+          text,
+          modelUsed: 'instant-brief',
+          timestamp: getNowTime()
+        });
+        saveState();
+        renderMessages();
+        showToast('Chief of Staff Brief posted');
+      });
+
+      document.getElementById('brandKitSelect').addEventListener('change', (e) => {
+        state.activeBrandKitId = e.target.value;
+        saveState();
+        renderBrandKit();
+        showToast('Active Brand Kit switched');
+      });
+
+      document.getElementById('btnSaveBrandKit').addEventListener('click', () => {
+        const bk = getActiveBrandKit();
+        if (!bk) return;
+        bk.palette = document.getElementById('bkPaletteInput').value.trim();
+        bk.hook = document.getElementById('bkHookInput').value.trim();
+        bk.style = document.getElementById('bkStyleInput').value.trim();
+        saveState();
+        showToast('Brand Kit saved & active for all bots ✓');
+      });
+
       // Test Webhook Alert
       document.getElementById('btnTestWebhook').addEventListener('click', async () => {
         state.settings.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
@@ -2874,6 +3998,17 @@
           runSquad(`Scout & write a 60-second opener for ${ep.title}`);
           return;
         }
+        const winBtn = e.target.closest('[data-toggle-winner]');
+        if (winBtn) {
+          const ep = state.episodes.find(x => x.id === winBtn.dataset.toggleWinner);
+          if (ep) {
+            ep.winner = !ep.winner;
+            saveState();
+            renderStudio();
+            showToast(ep.winner ? 'Marked as Winner — bots will study it ★' : 'Removed Winner tag');
+          }
+          return;
+        }
         const del = e.target.closest('[data-del-ep]');
         if (del) {
           state.episodes = state.episodes.filter(x => x.id !== del.dataset.delEp);
@@ -2882,6 +4017,93 @@
           renderNav();
           showToast('Episode removed');
         }
+      });
+
+      // Mine Saved Vault (#5)
+      document.getElementById('btnMineVault').addEventListener('click', () => {
+        if (!state.vault.length) { showToast('Save at least 1 link or note to your Vault first'); return; }
+        const vaultDump = state.vault.slice(0, 12).map((v, i) => `${i + 1}. [${v.type}] ${v.title}: ${(v.content || '').slice(0, 180)}`).join('\n');
+        state.tab = 'chat';
+        saveState();
+        renderNav();
+        runSquad(`[MINE SAVED VAULT] Scan my saved Vault items below and pitch 3 viral video angles, hooks, or mashups hiding inside stuff I already saved:\n\n${vaultDump}`, ['scout', 'packager']);
+      });
+
+      // Hands-Free Voice Orb Mode (#19)
+      const voiceOrbModal = document.getElementById('voiceOrbModal');
+      const voiceOrbLabel = document.getElementById('voiceOrbLabel');
+      const voiceOrbStatus = document.getElementById('voiceOrbStatus');
+      const voiceOrbReplyBox = document.getElementById('voiceOrbReplyBox');
+      let orbRecognition = null;
+      let orbListening = false;
+
+      async function sendVoiceOrbCommand(text) {
+        const clean = (text || '').trim();
+        if (!clean || isRunning) return;
+        voiceOrbStatus.textContent = 'Squad working on: "' + clean.slice(0, 80) + '"...';
+        const prevVoiceOut = state.voiceOut;
+        state.voiceOut = true;
+        await runSquad(clean);
+        state.voiceOut = prevVoiceOut;
+        const room = getCurrentRoom();
+        const lastBot = [...room.messages].reverse().find(m => m.senderType === 'bot' && !m.typing);
+        if (lastBot) {
+          voiceOrbReplyBox.textContent = `${lastBot.senderName}: ${lastBot.text}`;
+          voiceOrbReplyBox.classList.remove('hidden');
+          voiceOrbStatus.textContent = 'Done — tap the orb for your next command.';
+        }
+      }
+
+      document.getElementById('btnOpenVoiceOrb').addEventListener('click', () => {
+        voiceOrbModal.classList.remove('hidden');
+        voiceOrbStatus.textContent = 'Tap the orb, speak your command, and your squad will reply aloud.';
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btnCloseVoiceOrb').addEventListener('click', () => {
+        if (orbRecognition && orbListening) { try { orbRecognition.stop(); } catch (e) {} }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        voiceOrbModal.classList.add('hidden');
+      });
+
+      document.getElementById('btnVoiceOrbTap').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          voiceOrbStatus.textContent = 'Voice input needs Safari on iPhone/Chrome. Use the quick box below instead!';
+          document.getElementById('voiceOrbTextInput').focus();
+          return;
+        }
+        if (orbListening && orbRecognition) {
+          try { orbRecognition.stop(); } catch (e) {}
+          return;
+        }
+        orbRecognition = new SR();
+        orbRecognition.lang = 'en-US';
+        orbRecognition.interimResults = false;
+        orbListening = true;
+        voiceOrbLabel.textContent = 'Listening...';
+        voiceOrbStatus.textContent = 'Speak now — tap again to stop.';
+        orbRecognition.onresult = (ev) => {
+          const transcript = ev.results?.[0]?.[0]?.transcript || '';
+          if (transcript) sendVoiceOrbCommand(transcript);
+        };
+        orbRecognition.onerror = () => {
+          voiceOrbStatus.textContent = 'Mic error or blocked — tap again or type below.';
+        };
+        orbRecognition.onend = () => {
+          orbListening = false;
+          voiceOrbLabel.textContent = 'Tap to Talk';
+        };
+        try { orbRecognition.start(); } catch (e) { orbListening = false; voiceOrbLabel.textContent = 'Tap to Talk'; }
+      });
+
+      document.getElementById('voiceOrbFallbackForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('voiceOrbTextInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        inp.value = '';
+        sendVoiceOrbCommand(val);
       });
 
       // Scheduled Routines CRUD & Execution
@@ -3007,7 +4229,25 @@
       // Global Search Modal listeners
       const searchModal = document.getElementById('searchModal');
       const searchInput = document.getElementById('globalSearchInput');
+      const headerMoreMenu = document.getElementById('headerMoreMenu');
+      const studioMenuPopover = document.getElementById('studioMenuPopover');
+      document.getElementById('btnHeaderMore').addEventListener('click', (e) => {
+        e.stopPropagation();
+        studioMenuPopover.classList.add('hidden');
+        headerMoreMenu.classList.toggle('hidden');
+      });
+      document.getElementById('btnStudioMenu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        headerMoreMenu.classList.add('hidden');
+        studioMenuPopover.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!headerMoreMenu.contains(e.target) && !e.target.closest('#btnHeaderMore')) headerMoreMenu.classList.add('hidden');
+        if (!studioMenuPopover.contains(e.target) && !e.target.closest('#btnStudioMenu')) studioMenuPopover.classList.add('hidden');
+      });
+
       document.getElementById('btnOpenSearch').addEventListener('click', () => {
+        headerMoreMenu.classList.add('hidden');
         searchInput.value = '';
         runGlobalSearch('');
         searchModal.classList.remove('hidden');
