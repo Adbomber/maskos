@@ -1,14 +1,1273 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MaskOS Studio</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MaskOS — Multi-Bot AI Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: '#0A0C10',
+            surface: '#12151E',
+            elevated: '#1A1F2C',
+            ambermask: '#D4A017',
+            borderdark: '#252B3B'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; margin: 0; background: #0A0C10; color: #EAECEF; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2A3142; border-radius: 9999px; }
+    .msg-content pre { background: #0A0C10; border: 1px solid #252B3B; border-radius: 0.5rem; padding: 0.75rem; overflow-x: auto; font-size: 0.78rem; margin: 0.5rem 0; }
+    .msg-content code { background: #1E2433; padding: 0.1rem 0.3rem; border-radius: 0.25rem; font-size: 0.82em; }
+    .msg-content pre code { background: transparent; padding: 0; }
+    @keyframes pulseDot { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+    .dot-1 { animation: pulseDot 1.2s infinite 0s; }
+    .dot-2 { animation: pulseDot 1.2s infinite 0.2s; }
+    .dot-3 { animation: pulseDot 1.2s infinite 0.4s; }
+  </style>
 </head>
-<body>
-  <main>
-    <h1>MaskOS Studio</h1>
-    <p>Placeholder page. Coming soon.</p>
-  </main>
+<body class="h-full flex flex-col bg-obsidian text-gray-100 antialiased selection:bg-ambermask/30 selection:text-amber-200">
+
+  <!-- Top Header -->
+  <header class="shrink-0 h-14 border-b border-borderdark bg-surface/95 backdrop-blur px-3 sm:px-5 flex items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-ambermask/15 border border-ambermask/40 flex items-center justify-center shrink-0">
+        <i data-lucide="bot" class="w-4 h-4 text-ambermask"></i>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">MaskOS</h1>
+          <span id="headerModeBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ambermask/15 text-ambermask border border-ambermask/30 whitespace-nowrap">Demo Mode</span>
+        </div>
+        <p class="text-[11px] text-gray-400 truncate hidden sm:block">All-in-one multi-bot studio for @behindthemaskcomics</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnQuickRender" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-ambermask text-obsidian hover:bg-amber-400 transition">
+        <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Render</span>
+      </button>
+      <button id="btnExportChat" type="button" title="Export thread" class="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-elevated border border-transparent hover:border-borderdark transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+      </button>
+      <button id="btnClearChat" type="button" title="Clear chat" class="p-2 rounded-lg text-gray-300 hover:text-red-400 hover:bg-elevated border border-transparent hover:border-borderdark transition">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex w-60 shrink-0 flex-col border-r border-borderdark bg-surface p-3 gap-1.5">
+      <button data-tab="chat" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <i data-lucide="messages-square" class="w-4 h-4"></i>
+        <span>Group Chat</span>
+      </button>
+      <button data-tab="bots" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>Bot Roster</span>
+        <span id="sidebarBotCount" class="ml-auto text-xs px-1.5 py-0.5 rounded-md bg-elevated text-gray-300">4</span>
+      </button>
+      <button data-tab="memory" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <i data-lucide="brain" class="w-4 h-4"></i>
+        <span>Shared Memory</span>
+        <span id="sidebarMemCount" class="ml-auto text-xs px-1.5 py-0.5 rounded-md bg-elevated text-gray-300">3</span>
+      </button>
+      <button data-tab="settings" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span>API &amp; Render</span>
+      </button>
+
+      <div class="mt-auto pt-3 border-t border-borderdark">
+        <div class="rounded-xl bg-obsidian border border-borderdark p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Active Pipeline</span>
+            <span id="sidebarRelayState" class="text-[10px] font-bold text-emerald-400">AUTO-RELAY</span>
+          </div>
+          <div id="sidebarActiveBots" class="flex flex-wrap gap-1"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main View Container -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+
+      <!-- VIEW: GROUP CHAT -->
+      <section id="view-chat" class="tab-view flex-1 flex flex-col min-h-0">
+        <!-- Quick Controls Bar -->
+        <div class="shrink-0 px-3 sm:px-5 py-2 border-b border-borderdark bg-surface/60 flex items-center gap-2 overflow-x-auto">
+          <button id="btnToggleRelay" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition">
+            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+            <span id="relayBtnLabel">Auto-Relay: ON</span>
+          </button>
+          <div class="h-4 w-px bg-borderdark shrink-0"></div>
+          <div id="botTargetChips" class="flex items-center gap-1.5 shrink-0"></div>
+        </div>
+
+        <!-- Messages List -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-4"></div>
+
+        <!-- Quick Starter Chips (shown when chat is fresh) -->
+        <div id="starterPrompts" class="shrink-0 px-3 sm:px-5 pb-2 flex items-center gap-2 overflow-x-auto">
+          <button type="button" data-prompt="Scout & write a 60s opener for Your Life as Doctor Doom" class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-elevated hover:bg-borderdark border border-borderdark text-gray-200 transition">
+            ⚡ 60s Doctor Doom opener
+          </button>
+          <button type="button" data-prompt="Scout & write a 60s opener for Your Life as Clayface" class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-elevated hover:bg-borderdark border border-borderdark text-gray-200 transition">
+            🎭 60s Clayface noir opener
+          </button>
+          <button type="button" data-prompt="Find the top 3 viral comic characters this week and pitch hooks" class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-elevated hover:bg-borderdark border border-borderdark text-gray-200 transition">
+            🔥 Top 3 viral characters
+          </button>
+        </div>
+
+        <!-- Composer -->
+        <form id="chatForm" class="shrink-0 p-3 sm:px-5 sm:py-3.5 border-t border-borderdark bg-surface/95">
+          <div class="flex items-end gap-2 max-w-4xl mx-auto">
+            <textarea id="chatInput" rows="1" placeholder="Message your bot squad..." class="flex-1 resize-none rounded-2xl bg-elevated border border-borderdark focus:border-ambermask focus:outline-none px-4 py-2.5 text-sm text-white placeholder-gray-400 max-h-32"></textarea>
+            <button id="btnStopRun" type="button" class="hidden shrink-0 h-10 px-3 rounded-2xl bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30 text-xs font-semibold items-center gap-1.5 transition">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i>
+              <span>Stop</span>
+            </button>
+            <button id="btnSend" type="submit" class="shrink-0 h-10 w-10 rounded-2xl bg-ambermask text-obsidian hover:bg-amber-400 flex items-center justify-center font-bold transition disabled:opacity-40">
+              <i data-lucide="arrow-up" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- VIEW: BOTS ROSTER -->
+      <section id="view-bots" class="tab-view hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-white">Your Bot Squad</h2>
+              <p class="text-xs text-gray-400">Toggle bots on/off for Auto-Relay or create unlimited custom bots.</p>
+            </div>
+            <button id="btnAddBot" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-ambermask text-obsidian hover:bg-amber-400 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>New Bot</span>
+            </button>
+          </div>
+          <div id="botCardsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: SHARED MEMORY -->
+      <section id="view-memory" class="tab-view hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Shared Memory Vault</h2>
+            <p class="text-xs text-gray-400">Active rules and facts automatically injected into every bot's brain.</p>
+          </div>
+          <form id="memoryForm" class="rounded-2xl bg-surface border border-borderdark p-3.5 space-y-2.5">
+            <input id="memTitleInput" type="text" placeholder="Rule or fact title (e.g., Episode 2 Target)" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none" required />
+            <textarea id="memContentInput" rows="2" placeholder="Details every bot should remember..." class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white placeholder-gray-400 focus:border-ambermask focus:outline-none resize-none" required></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-ambermask text-obsidian hover:bg-amber-400 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Save to Memory</span>
+              </button>
+            </div>
+          </form>
+          <div id="memoryList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: SETTINGS (API & GITHUB ACTIONS) -->
+      <section id="view-settings" class="tab-view hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-2xl mx-auto space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-white">API Keys &amp; Render Pipeline</h2>
+            <p class="text-xs text-gray-400">Keys stay strictly in your browser storage—never sent anywhere except the provider you pick.</p>
+          </div>
+
+          <div class="rounded-2xl bg-surface border border-borderdark p-4 space-y-4">
+            <div class="space-y-1.5">
+              <label for="providerSelect" class="block text-xs font-semibold text-gray-300">AI Provider</label>
+              <select id="providerSelect" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2.5 text-sm text-white focus:border-ambermask focus:outline-none">
+                <option value="demo">Demo Mode (No API Key Needed)</option>
+                <option value="openrouter">OpenRouter (Free Models Router / :free)</option>
+                <option value="gemini">Google AI Studio (Free Gemini API Key)</option>
+              </select>
+            </div>
+
+            <div id="openrouterFields" class="hidden space-y-3">
+              <div class="space-y-1.5">
+                <label for="orKeyInput" class="block text-xs font-semibold text-gray-300">OpenRouter API Key</label>
+                <div class="flex gap-2">
+                  <input id="orKeyInput" type="password" placeholder="sk-or-v1-..." class="flex-1 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                  <button type="button" data-toggle-vis="orKeyInput" class="px-3 rounded-xl bg-elevated border border-borderdark text-xs text-gray-300 hover:text-white">Show</button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <label for="orModelInput" class="block text-xs font-semibold text-gray-300">OpenRouter Model ID</label>
+                <input id="orModelInput" type="text" value="openrouter/free" placeholder="openrouter/free" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                <p class="text-[11px] text-gray-400">Recommended: <code>openrouter/free</code> (auto-routes to live free models with no 429 dead-ends).</p>
+              </div>
+            </div>
+
+            <div id="geminiFields" class="hidden space-y-3">
+              <div class="space-y-1.5">
+                <label for="geminiKeyInput" class="block text-xs font-semibold text-gray-300">Google AI Studio API Key</label>
+                <div class="flex gap-2">
+                  <input id="geminiKeyInput" type="password" placeholder="AIza..." class="flex-1 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                  <button type="button" data-toggle-vis="geminiKeyInput" class="px-3 rounded-xl bg-elevated border border-borderdark text-xs text-gray-300 hover:text-white">Show</button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <label for="geminiModelInput" class="block text-xs font-semibold text-gray-300">Gemini Model</label>
+                <input id="geminiModelInput" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-borderdark space-y-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="github" class="w-4 h-4 text-gray-300"></i>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300">GitHub Actions Render Trigger (Optional)</h3>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <label for="ghRepoInput" class="block text-[11px] font-semibold text-gray-400">Repository (owner/repo)</label>
+                  <input id="ghRepoInput" type="text" placeholder="Adbomber/btm-bot" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                </div>
+                <div class="space-y-1">
+                  <label for="ghWorkflowInput" class="block text-[11px] font-semibold text-gray-400">Workflow File</label>
+                  <input id="ghWorkflowInput" type="text" placeholder="render_full.yml" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                </div>
+              </div>
+              <div class="space-y-1">
+                <label for="ghTokenInput" class="block text-[11px] font-semibold text-gray-400">GitHub Personal Access Token (Actions: write)</label>
+                <div class="flex gap-2">
+                  <input id="ghTokenInput" type="password" placeholder="ghp_... or github_pat_..." class="flex-1 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" />
+                  <button type="button" data-toggle-vis="ghTokenInput" class="px-3 rounded-xl bg-elevated border border-borderdark text-xs text-gray-300 hover:text-white">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button id="btnSaveSettings" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-amber-400 transition">Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden shrink-0 h-14 border-t border-borderdark bg-surface flex items-center justify-around px-1 z-20">
+    <button data-tab="chat" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-[11px] font-semibold transition">
+      <i data-lucide="messages-square" class="w-4 h-4"></i>
+      <span>Chat</span>
+    </button>
+    <button data-tab="bots" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-[11px] font-semibold transition">
+      <i data-lucide="users" class="w-4 h-4"></i>
+      <span>Bots</span>
+    </button>
+    <button data-tab="memory" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-[11px] font-semibold transition">
+      <i data-lucide="brain" class="w-4 h-4"></i>
+      <span>Memory</span>
+    </button>
+    <button data-tab="settings" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-[11px] font-semibold transition">
+      <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Add / Edit Bot -->
+  <div id="botModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="botModalTitle" class="text-base font-bold text-white">Create New Bot</h3>
+        <button id="btnCloseBotModal" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-elevated">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="botForm" class="space-y-3">
+        <input id="botEditId" type="hidden" />
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2 space-y-1">
+            <label for="botNameInput" class="block text-xs font-semibold text-gray-300">Bot Name</label>
+            <input id="botNameInput" type="text" placeholder="e.g. Thumbnail Designer" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" required />
+          </div>
+          <div class="space-y-1">
+            <label for="botColorInput" class="block text-xs font-semibold text-gray-300">Color</label>
+            <select id="botColorInput" class="w-full rounded-xl bg-elevated border border-borderdark px-2.5 py-2 text-sm text-white focus:border-ambermask focus:outline-none">
+              <option value="blue">Blue</option>
+              <option value="amber">Amber</option>
+              <option value="emerald">Green</option>
+              <option value="purple">Purple</option>
+              <option value="rose">Red</option>
+              <option value="cyan">Cyan</option>
+            </select>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label for="botRoleInput" class="block text-xs font-semibold text-gray-300">Short Role</label>
+          <input id="botRoleInput" type="text" placeholder="e.g. Viral Shorts & Hook Specialist" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none" required />
+        </div>
+        <div class="space-y-1">
+          <label for="botPromptInput" class="block text-xs font-semibold text-gray-300">System Instructions</label>
+          <textarea id="botPromptInput" rows="4" placeholder="Tell this bot exactly what job it owns and how to format its output..." class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-ambermask focus:outline-none resize-none" required></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btnCancelBotModal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:bg-elevated">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-amber-400">Save Bot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Render / Export Script Package -->
+  <div id="renderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-surface border border-borderdark p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="clapperboard" class="w-4 h-4 text-ambermask"></i>
+          <h3 class="text-base font-bold text-white">Send to Video Renderer</h3>
+        </div>
+        <button id="btnCloseRenderModal" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-elevated">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-gray-300">Copy this approved episode package to render directly in chat, or dispatch it straight to your GitHub Actions workflow.</p>
+      <div class="space-y-1">
+        <label for="renderTitleInput" class="block text-[11px] font-semibold text-gray-400">Episode Title (workflow input: title)</label>
+        <input id="renderTitleInput" type="text" placeholder="Your Life as Doctor Doom" class="w-full rounded-xl bg-obsidian border border-borderdark px-3 py-2 text-xs text-white focus:border-ambermask focus:outline-none" />
+      </div>
+      <div class="space-y-1">
+        <label for="renderPayloadText" class="block text-[11px] font-semibold text-gray-400">Scene Script (workflow input: script)</label>
+        <textarea id="renderPayloadText" rows="7" class="w-full rounded-xl bg-obsidian border border-borderdark p-3 text-xs font-mono text-gray-200 focus:border-ambermask focus:outline-none"></textarea>
+      </div>
+      <div id="renderStatusMsg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="btnCopyRenderPayload" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-borderdark text-white border border-borderdark transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copy Package</span>
+        </button>
+        <button id="btnDispatchGitHub" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-amber-400 transition">
+          <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
+          <span>Trigger GitHub Actions</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+    <div id="toastInner" class="px-4 py-2 rounded-full bg-elevated border border-ambermask/50 text-xs font-semibold text-white shadow-xl"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'maskos_studio_v1';
+
+      const COLOR_STYLES = {
+        blue:    { badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',    dot: 'bg-blue-400',    ring: 'border-blue-500/40' },
+        amber:   { badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', dot: 'bg-amber-400',   ring: 'border-amber-500/40' },
+        emerald: { badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', dot: 'bg-emerald-400', ring: 'border-emerald-500/40' },
+        purple:  { badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30', dot: 'bg-purple-400', ring: 'border-purple-500/40' },
+        rose:    { badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',    dot: 'bg-rose-400',    ring: 'border-rose-500/40' },
+        cyan:    { badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',    dot: 'bg-cyan-400',    ring: 'border-cyan-500/40' }
+      };
+
+      const DEFAULT_BOTS = [
+        {
+          id: 'scout',
+          name: 'Scout',
+          role: 'Viral Topic & Lore Researcher',
+          color: 'blue',
+          active: true,
+          systemPrompt: 'You are Scout, the Viral Topic & Comic Lore Researcher for @behindthemaskcomics. Give concise, high-impact briefs: (1) why the character is trending, (2) 1 shocking countable stat for a 10-second hook, and (3) 5 chronological beats (Day 1 -> Peak Power -> The Catch). Keep responses punchy and structured so Director can script immediately.'
+        },
+        {
+          id: 'director',
+          name: 'Director',
+          role: '2D Noir Script & Scene Director',
+          color: 'amber',
+          active: true,
+          systemPrompt: 'You are Director, the Script & Scene Director for @behindthemaskcomics. Turn Scout\'s brief into a fast-paced 60-second second-person ("You...") script for bold-outline 2D cartoon animation. Format 5-6 numbered scenes with BADGE (top-left time/place), VO (short punchy lines), VISUAL (pose/rim-light/speedlines), BANNER (1-3 word comic callout), and SFX.'
+        },
+        {
+          id: 'checker',
+          name: 'Checker',
+          role: 'Comic Lore & Accuracy Auditor',
+          color: 'emerald',
+          active: true,
+          systemPrompt: 'You are Checker, the Comic Lore & Fact Auditor. Audit Director\'s script for canon accuracy (issues, dates, character origins) and copyright-safe phrasing. Keep it brief: list verified lore points, flag any fix needed, and end with STATUS: APPROVED or STATUS: NEEDS FIX.'
+        },
+        {
+          id: 'packager',
+          name: 'Packager',
+          role: 'CTR Titles, HUD & Verdict Lead',
+          color: 'purple',
+          active: true,
+          systemPrompt: 'You are Packager, the YouTube Packaging & Retention Lead for @behindthemaskcomics. Based on the approved script, deliver: (1) 3 high-CTR "Your Life as..." titles, (2) the bottom-left live HUD meter concept tied to the hook stat, and (3) the final CASE FILE verdict stamp.'
+        }
+      ];
+
+      const DEFAULT_MEMORIES = [
+        {
+          id: 'mem-channel',
+          title: 'Channel Identity (@behindthemaskcomics)',
+          content: 'Faceless comic documentary channel. Winning format: second-person "Your Life as..." stakes + countable stat hook in the first 10 seconds + live bottom-left HUD meter + final CASE FILE verdict stamp.',
+          enabled: true
+        },
+        {
+          id: 'mem-style',
+          title: 'Visual & Pacing DNA',
+          content: '16:9 bold-outline 2D vector cartoon style with dark ink shadows, colored rim-lights, animated speedlines, top-left time/location badges (DAY 1, 3:14 AM), and 1-3 word tilted comic callout banners (IT MOVED., NOT IN CONTROL.).',
+          enabled: true
+        },
+        {
+          id: 'mem-safety',
+          title: 'Copyright-Safe Labels',
+          content: 'Use clean documentary framing and iconic title cards when needed; keep voiceover punchy in 2-5 second cuts with zero filler.',
+          enabled: true
+        }
+      ];
+
+      const DEFAULT_STATE = {
+        tab: 'chat',
+        autoRelay: true,
+        targetBotId: 'all',
+        bots: DEFAULT_BOTS,
+        memories: DEFAULT_MEMORIES,
+        settings: {
+          provider: 'demo',
+          openrouterKey: '',
+          openrouterModel: 'openrouter/free',
+          geminiKey: '',
+          geminiModel: 'gemini-2.5-flash',
+          ghRepo: 'Adbomber/btm-bot',
+          ghWorkflow: 'render_full.yml',
+          ghToken: ''
+        },
+        messages: [
+          {
+            id: 'welcome-1',
+            senderType: 'system',
+            senderName: 'MaskOS',
+            text: 'Your 4-bot squad (**Scout → Director → Checker → Packager**) is ready in one app. Tap a quick prompt below to test an Auto-Relay handoff right now, or open **API & Render** to plug in your free OpenRouter or Google AI Studio key.',
+            timestamp: 'Just now'
+          }
+        ]
+      };
+
+      let state = loadState();
+      let isRunning = false;
+      let abortController = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...parsed,
+            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage blocked in sandbox; in-memory state still works cleanly.
+        }
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toastInner');
+        inner.textContent = msg;
+        toast.classList.remove('opacity-0');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Copied to clipboard'); } catch (e) { showToast('Copy failed'); }
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatMarkdown(text) {
+        let html = escapeHtml(text);
+        html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+        html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+        html = html.replace(/\n/g, '<br>');
+        return html;
+      }
+
+      function getNowTime() {
+        const d = new Date();
+        return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+
+      function renderHeader() {
+        const badge = document.getElementById('headerModeBadge');
+        const p = state.settings.provider;
+        if (p === 'openrouter' && state.settings.openrouterKey.trim()) {
+          badge.textContent = 'OpenRouter Live';
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap';
+        } else if (p === 'gemini' && state.settings.geminiKey.trim()) {
+          badge.textContent = 'Gemini Live';
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 whitespace-nowrap';
+        } else {
+          badge.textContent = 'Demo Mode';
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ambermask/15 text-ambermask border border-ambermask/30 whitespace-nowrap';
+        }
+      }
+
+      function renderNav() {
+        document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+        const activeView = document.getElementById('view-' + state.tab);
+        if (activeView) activeView.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const isAct = btn.dataset.tab === state.tab;
+          btn.className = 'nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left ' +
+            (isAct ? 'bg-ambermask/15 text-ambermask border border-ambermask/30' : 'text-gray-300 hover:bg-elevated border border-transparent');
+        });
+
+        document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+          const isAct = btn.dataset.tab === state.tab;
+          btn.className = 'nav-btn-mobile flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-[11px] font-semibold transition ' +
+            (isAct ? 'text-ambermask' : 'text-gray-400 hover:text-gray-200');
+        });
+
+        document.getElementById('sidebarBotCount').textContent = state.bots.length;
+        document.getElementById('sidebarMemCount').textContent = state.memories.filter(m => m.enabled).length;
+        document.getElementById('sidebarRelayState').textContent = state.autoRelay ? 'AUTO-RELAY' : 'DIRECT';
+        document.getElementById('sidebarRelayState').className = 'text-[10px] font-bold ' + (state.autoRelay ? 'text-emerald-400' : 'text-gray-400');
+
+        const activeBotsWrap = document.getElementById('sidebarActiveBots');
+        activeBotsWrap.innerHTML = state.bots.filter(b => b.active).map(b => {
+          const st = COLOR_STYLES[b.color] || COLOR_STYLES.blue;
+          return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${st.badge}">${escapeHtml(b.name)}</span>`;
+        }).join('') || '<span class="text-[11px] text-gray-500">No active bots</span>';
+      }
+
+      function renderChatControls() {
+        const relayBtn = document.getElementById('btnToggleRelay');
+        const relayLabel = document.getElementById('relayBtnLabel');
+        relayLabel.textContent = state.autoRelay ? 'Auto-Relay: ON' : 'Auto-Relay: OFF';
+        relayBtn.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition ' +
+          (state.autoRelay
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+            : 'bg-elevated text-gray-300 border-borderdark hover:text-white');
+
+        const chipsWrap = document.getElementById('botTargetChips');
+        const allChipClass = state.targetBotId === 'all'
+          ? 'bg-ambermask text-obsidian border-ambermask'
+          : 'bg-elevated text-gray-300 border-borderdark hover:text-white';
+
+        let html = `<button type="button" data-target-bot="all" class="target-chip px-2.5 py-1 rounded-full text-xs font-semibold border transition ${allChipClass}">@All Squad</button>`;
+        state.bots.forEach(b => {
+          const st = COLOR_STYLES[b.color] || COLOR_STYLES.blue;
+          const isSel = state.targetBotId === b.id;
+          const cls = isSel ? st.badge + ' ring-1 ring-white/20' : 'bg-elevated text-gray-400 border-borderdark hover:text-gray-200';
+          html += `<button type="button" data-target-bot="${escapeHtml(b.id)}" class="target-chip px-2.5 py-1 rounded-full text-xs font-semibold border transition inline-flex items-center gap-1.5 ${cls}">
+            <span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>@${escapeHtml(b.name)}
+          </button>`;
+        });
+        chipsWrap.innerHTML = html;
+      }
+
+      function renderMessages() {
+        const wrap = document.getElementById('chatMessages');
+        const starters = document.getElementById('starterPrompts');
+        if (state.messages.length > 2) {
+          starters.classList.add('hidden');
+        } else {
+          starters.classList.remove('hidden');
+        }
+
+        wrap.innerHTML = state.messages.map(m => {
+          if (m.senderType === 'system') {
+            return `
+              <div class="max-w-3xl mx-auto rounded-2xl bg-surface border border-borderdark p-3.5 text-xs sm:text-sm text-gray-300 leading-relaxed">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-ambermask">MaskOS</span>
+                  <span class="text-[10px] text-gray-500">${escapeHtml(m.timestamp || '')}</span>
+                </div>
+                <div class="msg-content">${formatMarkdown(m.text)}</div>
+              </div>`;
+          }
+
+          if (m.senderType === 'user') {
+            return `
+              <div class="max-w-3xl mx-auto flex justify-end">
+                <div class="max-w-[85%] rounded-2xl rounded-br-md bg-ambermask text-obsidian px-4 py-2.5 text-sm font-medium shadow">
+                  <div class="whitespace-pre-wrap">${escapeHtml(m.text)}</div>
+                  <div class="text-[10px] text-obsidian/65 mt-1 text-right">${escapeHtml(m.timestamp || '')}</div>
+                </div>
+              </div>`;
+          }
+
+          const st = COLOR_STYLES[m.color] || COLOR_STYLES.blue;
+          const isTyping = m.typing === true;
+          return `
+            <div class="max-w-3xl mx-auto flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl border ${st.badge} flex items-center justify-center shrink-0 font-bold text-xs">
+                ${escapeHtml((m.senderName || 'B').slice(0, 2).toUpperCase())}
+              </div>
+              <div class="flex-1 min-w-0 rounded-2xl rounded-tl-md bg-surface border ${st.ring} p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-xs font-bold text-white truncate">${escapeHtml(m.senderName)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded-md border ${st.badge} truncate">${escapeHtml(m.senderRole || 'Agent')}</span>
+                  </div>
+                  <span class="text-[10px] text-gray-500 shrink-0">${escapeHtml(m.timestamp || '')}</span>
+                </div>
+                ${isTyping
+                  ? `<div class="flex items-center gap-1.5 py-1.5">
+                       <span class="w-2 h-2 rounded-full bg-gray-400 dot-1"></span>
+                       <span class="w-2 h-2 rounded-full bg-gray-400 dot-2"></span>
+                       <span class="w-2 h-2 rounded-full bg-gray-400 dot-3"></span>
+                       <span class="text-xs text-gray-400 ml-1">Thinking &amp; reading squad thread...</span>
+                     </div>`
+                  : `<div class="msg-content text-sm text-gray-200 leading-relaxed break-words">${formatMarkdown(m.text)}</div>
+                     <div class="mt-2.5 pt-2 border-t border-borderdark/70 flex items-center gap-2 flex-wrap">
+                       <button type="button" data-copy-msg="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-gray-400 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
+                         <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                       </button>
+                       <button type="button" data-save-mem="${escapeHtml(m.id)}" class="msg-action-btn text-[11px] font-medium text-gray-400 hover:text-ambermask inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-elevated transition">
+                         <i data-lucide="bookmark-plus" class="w-3 h-3"></i> Save to Memory
+                       </button>
+                     </div>`
+                }
+              </div>
+            </div>`;
+        }).join('');
+
+        wrap.scrollTop = wrap.scrollHeight;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderBots() {
+        const list = document.getElementById('botCardsList');
+        list.innerHTML = state.bots.map(b => {
+          const st = COLOR_STYLES[b.color] || COLOR_STYLES.blue;
+          return `
+            <div class="rounded-2xl bg-surface border border-borderdark p-4 flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl border ${st.badge} flex items-center justify-center font-bold text-xs shrink-0">
+                    ${escapeHtml(b.name.slice(0, 2).toUpperCase())}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-white truncate">${escapeHtml(b.name)}</h3>
+                    <p class="text-xs text-gray-400 truncate">${escapeHtml(b.role)}</p>
+                  </div>
+                </div>
+                <button type="button" data-toggle-bot="${escapeHtml(b.id)}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${b.active ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-elevated text-gray-400 border-borderdark'}">
+                  ${b.active ? 'Active' : 'Paused'}
+                </button>
+              </div>
+              <p class="text-xs text-gray-300 line-clamp-3 leading-relaxed">${escapeHtml(b.systemPrompt)}</p>
+              <div class="mt-auto pt-2 border-t border-borderdark flex items-center justify-end gap-2">
+                <button type="button" data-edit-bot="${escapeHtml(b.id)}" class="text-xs font-semibold text-gray-300 hover:text-white px-2.5 py-1 rounded-lg hover:bg-elevated">Edit</button>
+                <button type="button" data-delete-bot="${escapeHtml(b.id)}" class="text-xs font-semibold text-red-400 hover:text-red-300 px-2.5 py-1 rounded-lg hover:bg-red-500/10">Delete</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderMemories() {
+        const list = document.getElementById('memoryList');
+        if (!state.memories.length) {
+          list.innerHTML = '<div class="rounded-2xl bg-surface border border-borderdark p-6 text-center text-xs text-gray-400">No memories yet. Add rules above so every bot stays consistent.</div>';
+          return;
+        }
+        list.innerHTML = state.memories.map(m => `
+          <div class="rounded-2xl bg-surface border border-borderdark p-3.5 flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold ${m.enabled ? 'text-white' : 'text-gray-500 line-through'} truncate">${escapeHtml(m.title)}</h3>
+              </div>
+              <p class="text-xs text-gray-300 mt-1 leading-relaxed">${escapeHtml(m.content)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-toggle-mem="${escapeHtml(m.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${m.enabled ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-elevated text-gray-400 border-borderdark'}">
+                ${m.enabled ? 'On' : 'Off'}
+              </button>
+              <button type="button" data-delete-mem="${escapeHtml(m.id)}" class="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-elevated">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderSettings() {
+        const s = state.settings;
+        document.getElementById('providerSelect').value = s.provider;
+        document.getElementById('orKeyInput').value = s.openrouterKey;
+        document.getElementById('orModelInput').value = s.openrouterModel || 'openrouter/free';
+        document.getElementById('geminiKeyInput').value = s.geminiKey;
+        document.getElementById('geminiModelInput').value = s.geminiModel || 'gemini-2.5-flash';
+        document.getElementById('ghRepoInput').value = s.ghRepo || '';
+        document.getElementById('ghWorkflowInput').value = s.ghWorkflow || '';
+        document.getElementById('ghTokenInput').value = s.ghToken || '';
+        syncProviderFields();
+      }
+
+      function syncProviderFields() {
+        const p = document.getElementById('providerSelect').value;
+        document.getElementById('openrouterFields').classList.toggle('hidden', p !== 'openrouter');
+        document.getElementById('geminiFields').classList.toggle('hidden', p !== 'gemini');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderNav();
+        renderChatControls();
+        renderMessages();
+        renderBots();
+        renderMemories();
+        renderSettings();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function buildMemoryBlock() {
+        const activeMems = state.memories.filter(m => m.enabled);
+        if (!activeMems.length) return '';
+        return '\n\nSHARED TEAM MEMORY:\n' + activeMems.map(m => `- ${m.title}: ${m.content}`).join('\n');
+      }
+
+      function buildConversationContext(maxItems) {
+        const recent = state.messages
+          .filter(m => m.senderType === 'user' || (m.senderType === 'bot' && !m.typing))
+          .slice(-maxItems);
+        return recent.map(m => `${m.senderType === 'user' ? 'USER' : m.senderName.toUpperCase()}: ${m.text}`).join('\n\n');
+      }
+
+      async function callOpenRouter(bot, userGoal, signal) {
+        const sys = bot.systemPrompt + buildMemoryBlock();
+        const thread = buildConversationContext(8);
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          signal,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + state.settings.openrouterKey.trim(),
+            'HTTP-Referer': 'https://maskos.local',
+            'X-Title': 'MaskOS Multi-Bot Studio'
+          },
+          body: JSON.stringify({
+            model: (state.settings.openrouterModel || 'openrouter/free').trim(),
+            messages: [
+              { role: 'system', content: sys },
+              { role: 'user', content: `Current squad thread:\n${thread}\n\nNow respond in-character as ${bot.name} (${bot.role}) to advance the user's request: "${userGoal}". Keep it sharp and actionable.` }
+            ]
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`OpenRouter HTTP ${res.status}: ${errText.slice(0, 140)}`);
+        }
+        const data = await res.json();
+        return data?.choices?.[0]?.message?.content?.trim() || '(No response returned)';
+      }
+
+      async function callGemini(bot, userGoal, signal) {
+        const sys = bot.systemPrompt + buildMemoryBlock();
+        const thread = buildConversationContext(8);
+        const model = (state.settings.geminiModel || 'gemini-2.5-flash').trim();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.settings.geminiKey.trim())}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sys }] },
+            contents: [{ role: 'user', parts: [{ text: `Current squad thread:\n${thread}\n\nRespond as ${bot.name} (${bot.role}) for: "${userGoal}".` }] }]
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 140)}`);
+        }
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '(No response returned)';
+      }
+
+      function generateDemoReply(bot, prompt) {
+        const lower = prompt.toLowerCase();
+        const subject = lower.includes('clayface') ? 'Clayface' : lower.includes('ultron') ? 'Ultron' : lower.includes('venom') ? 'Venom' : 'Doctor Doom';
+
+        if (bot.id === 'scout') {
+          if (subject === 'Clayface') {
+            return `**Viral Brief — Clayface (Demo Mode)**\n• **Why now:** Fresh theatrical buzz + dark body-horror tragedy fits your Graphic-Novel Noir lane.\n• **10s Stat Hook:** "You had **1 face** yesterday. Tonight you can't remember which of the **400** is yours."\n• **5 Beats:** 1) Failed actor uses experimental Renuyu cream → 2) Instant fame & perfect disguises → 3) Skin melts on live set → 4) Trapped as shifting mud → 5) Forgetting your real name.\n\nHanding off to **@Director** for the 60s bold-outline script.`;
+          }
+          return `**Viral Brief — ${subject} (Demo Mode)**\n• **Why now:** Massive December box-office wave around *Avengers: Doomsday*—#1 searched comic character right now.\n• **10s Stat Hook:** "You refused to wait **10 minutes** for iron to cool—and sealed your face behind a mask forever."\n• **5 Beats:** 1) Brilliant outcast at Empire State University → 2) Machine explodes, leaving a tiny scar → 3) Monks forge your iron mask → 4) You slam it on red-hot → 5) Absolute ruler of Latveria, trapped by your own ego.\n\nHanding off to **@Director** for the 60s script.`;
+        }
+
+        if (bot.id === 'director') {
+          return `**60-Second Opener — Your Life as ${subject}**\n\n**Scene 1** | \`BADGE: DAY 1\`\n• **VO:** "The iron is still glowing orange. Wait ten minutes—or put it on now?"\n• **VISUAL:** Close-up bold-outline figure holding glowing mask, amber rim-light, radial speedlines.\n• **BANNER:** \`STILL HOT.\` | **SFX:** \`metal_hiss\`\n\n**Scene 2** | \`BADGE: 10 MINUTES EARLIER\`\n• **VO:** "One hairline scar. Most people would walk away. Not you."\n• **VISUAL:** Split-screen \`EGO?\` vs \`SURVIVE?\`, red/blue noir ink contrast.\n• **BANNER:** \`ONE SCAR.\` | **SFX:** \`heartbeat_boom\`\n\n**Scene 3** | \`BADGE: LATVERIA\`\n• **VO:** "You slam the iron onto your skin. Now nobody ever sees the flaw."\n• **VISUAL:** Full silhouette on throne, green cloak billowing, glowing white eyes.\n• **BANNER:** \`SEALED FOREVER.\` | **SFX:** \`clang_echo\`\n\nPassing to **@Checker** for lore audit.`;
+        }
+
+        if (bot.id === 'checker') {
+          return `**Lore Audit Complete**\n• **Verified:** Small-scar + hot-mask sequence aligns with John Byrne's classic retelling (*Fantastic Four #278*, 1985), while the origin traces back to *Fantastic Four #5* (1962) & *Annual #2* (1964).\n• **Pacing Check:** 3–5s cuts, second-person stakes, zero filler.\n• **STATUS: APPROVED** — handing to **@Packager** for CTR titles & HUD.`;
+        }
+
+        if (bot.id === 'packager') {
+          return `**Final Packaging — Ready to Render**\n• **Title 1:** Your Life as ${subject}: One Scar Ruined Everything\n• **Title 2:** Why ${subject} Put on a Red-Hot Mask (Your Life as Doom)\n• **Title 3:** Your Life as ${subject}: From Outcast to God\n• **Bottom-Left HUD:** \`HUMANITY ↔ IRON\` slider (drops 100% → 0% across scenes)\n• **Final Stamp:** \`CASE FILE // SEALED\`\n\nTap **Render** in the top-right to copy this package or trigger GitHub Actions!`;
+        }
+
+        return `**${bot.name} (${bot.role})** reviewed the thread for "${prompt}" and added its notes to the squad handoff. *(Plug in your free OpenRouter or Gemini key in Settings for live AI responses.)*`;
+      }
+
+      async function runSquad(promptText) {
+        if (isRunning || !promptText.trim()) return;
+        isRunning = true;
+        abortController = new AbortController();
+
+        document.getElementById('btnSend').disabled = true;
+        document.getElementById('btnStopRun').classList.remove('hidden');
+        document.getElementById('btnStopRun').classList.add('inline-flex');
+
+        state.messages.push({
+          id: 'u-' + Date.now(),
+          senderType: 'user',
+          senderName: 'You',
+          text: promptText.trim(),
+          timestamp: getNowTime()
+        });
+        saveState();
+        renderMessages();
+
+        let queue = [];
+        if (state.targetBotId !== 'all') {
+          const single = state.bots.find(b => b.id === state.targetBotId);
+          if (single) queue = [single];
+        } else if (state.autoRelay) {
+          queue = state.bots.filter(b => b.active);
+        } else {
+          const first = state.bots.find(b => b.active) || state.bots[0];
+          if (first) queue = [first];
+        }
+
+        if (!queue.length) {
+          state.messages.push({
+            id: 'sys-' + Date.now(),
+            senderType: 'system',
+            senderName: 'MaskOS',
+            text: 'No active bots selected. Turn at least one bot on in **Bot Roster**.',
+            timestamp: getNowTime()
+          });
+          finishRun();
+          return;
+        }
+
+        const useOpenRouter = state.settings.provider === 'openrouter' && state.settings.openrouterKey.trim();
+        const useGemini = state.settings.provider === 'gemini' && state.settings.geminiKey.trim();
+
+        for (const bot of queue) {
+          if (abortController.signal.aborted) break;
+
+          const tempId = 'b-' + Date.now() + '-' + bot.id;
+          state.messages.push({
+            id: tempId,
+            senderType: 'bot',
+            botId: bot.id,
+            senderName: bot.name,
+            senderRole: bot.role,
+            color: bot.color,
+            typing: true,
+            text: '',
+            timestamp: getNowTime()
+          });
+          renderMessages();
+
+          try {
+            let reply = '';
+            if (useOpenRouter) {
+              reply = await callOpenRouter(bot, promptText, abortController.signal);
+            } else if (useGemini) {
+              reply = await callGemini(bot, promptText, abortController.signal);
+            } else {
+              await new Promise((resolve, reject) => {
+                const t = setTimeout(resolve, 700);
+                abortController.signal.addEventListener('abort', () => { clearTimeout(t); reject(new Error('Aborted')); }, { once: true });
+              });
+              reply = generateDemoReply(bot, promptText);
+            }
+
+            const idx = state.messages.findIndex(m => m.id === tempId);
+            if (idx !== -1) {
+              state.messages[idx].typing = false;
+              state.messages[idx].text = reply;
+              state.messages[idx].timestamp = getNowTime();
+            }
+          } catch (err) {
+            const idx = state.messages.findIndex(m => m.id === tempId);
+            if (idx !== -1) {
+              state.messages[idx].typing = false;
+              state.messages[idx].text = err.name === 'AbortError' || err.message === 'Aborted'
+                ? '*(Stopped by user)*'
+                : `**API Error:** ${err.message}\n\nCheck your key/model in **API & Render** or switch back to \`openrouter/free\`.`;
+            }
+            if (err.name === 'AbortError' || err.message === 'Aborted') break;
+          }
+
+          saveState();
+          renderMessages();
+        }
+
+        finishRun();
+      }
+
+      function finishRun() {
+        isRunning = false;
+        abortController = null;
+        document.getElementById('btnSend').disabled = false;
+        document.getElementById('btnStopRun').classList.add('hidden');
+        document.getElementById('btnStopRun').classList.remove('inline-flex');
+        saveState();
+        renderMessages();
+      }
+
+      // Navigation handlers
+      document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.dataset.tab;
+          saveState();
+          renderNav();
+        });
+      });
+
+      // Chat form & controls
+      const chatInput = document.getElementById('chatInput');
+      chatInput.addEventListener('input', () => {
+        chatInput.style.height = 'auto';
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 128) + 'px';
+      });
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById('chatForm').requestSubmit();
+        }
+      });
+
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = chatInput.value.trim();
+        if (!val || isRunning) return;
+        chatInput.value = '';
+        chatInput.style.height = 'auto';
+        runSquad(val);
+      });
+
+      document.getElementById('btnStopRun').addEventListener('click', () => {
+        if (abortController) abortController.abort();
+      });
+
+      document.getElementById('btnToggleRelay').addEventListener('click', () => {
+        state.autoRelay = !state.autoRelay;
+        if (state.autoRelay) state.targetBotId = 'all';
+        saveState();
+        renderChatControls();
+        renderNav();
+        showToast(state.autoRelay ? 'Auto-Relay enabled' : 'Auto-Relay paused');
+      });
+
+      document.getElementById('botTargetChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-target-bot]');
+        if (!btn) return;
+        state.targetBotId = btn.dataset.targetBot;
+        saveState();
+        renderChatControls();
+      });
+
+      document.getElementById('starterPrompts').addEventListener('click', (e) => {
+        const chip = e.target.closest('.starter-chip');
+        if (!chip || isRunning) return;
+        runSquad(chip.dataset.prompt);
+      });
+
+      // Message actions (Copy / Save to Memory)
+      document.getElementById('chatMessages').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-copy-msg]');
+        if (copyBtn) {
+          const msg = state.messages.find(m => m.id === copyBtn.dataset.copyMsg);
+          if (msg) copyText(msg.text);
+          return;
+        }
+        const memBtn = e.target.closest('[data-save-mem]');
+        if (memBtn) {
+          const msg = state.messages.find(m => m.id === memBtn.dataset.saveMem);
+          if (msg) {
+            state.memories.unshift({
+              id: 'mem-' + Date.now(),
+              title: `${msg.senderName} Note (${msg.timestamp || 'Saved'})`,
+              content: msg.text.slice(0, 320),
+              enabled: true
+            });
+            saveState();
+            renderMemories();
+            renderNav();
+            showToast('Saved to Shared Memory');
+          }
+        }
+      });
+
+      // Clear & Export chat
+      document.getElementById('btnClearChat').addEventListener('click', () => {
+        if (isRunning && abortController) abortController.abort();
+        state.messages = [DEFAULT_STATE.messages[0]];
+        saveState();
+        renderMessages();
+        showToast('Chat cleared');
+      });
+
+      document.getElementById('btnExportChat').addEventListener('click', () => {
+        const md = state.messages.map(m => `### ${m.senderName} (${m.timestamp || ''})\n${m.text}`).join('\n\n---\n\n');
+        copyText(md);
+      });
+
+      // Bot Roster CRUD
+      const botModal = document.getElementById('botModal');
+      function openBotModal(bot) {
+        document.getElementById('botModalTitle').textContent = bot ? 'Edit Bot' : 'Create New Bot';
+        document.getElementById('botEditId').value = bot ? bot.id : '';
+        document.getElementById('botNameInput').value = bot ? bot.name : '';
+        document.getElementById('botRoleInput').value = bot ? bot.role : '';
+        document.getElementById('botColorInput').value = bot ? bot.color : 'cyan';
+        document.getElementById('botPromptInput').value = bot ? bot.systemPrompt : '';
+        botModal.classList.remove('hidden');
+      }
+      function closeBotModal() { botModal.classList.add('hidden'); }
+
+      document.getElementById('btnAddBot').addEventListener('click', () => openBotModal(null));
+      document.getElementById('btnCloseBotModal').addEventListener('click', closeBotModal);
+      document.getElementById('btnCancelBotModal').addEventListener('click', closeBotModal);
+
+      document.getElementById('botForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('botEditId').value;
+        const name = document.getElementById('botNameInput').value.trim();
+        const role = document.getElementById('botRoleInput').value.trim();
+        const color = document.getElementById('botColorInput').value;
+        const systemPrompt = document.getElementById('botPromptInput').value.trim();
+        if (!name || !role || !systemPrompt) return;
+
+        if (id) {
+          const idx = state.bots.findIndex(b => b.id === id);
+          if (idx !== -1) state.bots[idx] = { ...state.bots[idx], name, role, color, systemPrompt };
+          showToast('Bot updated');
+        } else {
+          state.bots.push({ id: 'bot-' + Date.now(), name, role, color, active: true, systemPrompt });
+          showToast('Bot added to squad');
+        }
+        saveState();
+        closeBotModal();
+        renderBots();
+        renderChatControls();
+        renderNav();
+      });
+
+      document.getElementById('botCardsList').addEventListener('click', (e) => {
+        const tog = e.target.closest('[data-toggle-bot]');
+        if (tog) {
+          const b = state.bots.find(x => x.id === tog.dataset.toggleBot);
+          if (b) { b.active = !b.active; saveState(); renderBots(); renderNav(); }
+          return;
+        }
+        const ed = e.target.closest('[data-edit-bot]');
+        if (ed) {
+          const b = state.bots.find(x => x.id === ed.dataset.editBot);
+          if (b) openBotModal(b);
+          return;
+        }
+        const del = e.target.closest('[data-delete-bot]');
+        if (del) {
+          if (state.bots.length <= 1) { showToast('Keep at least 1 bot'); return; }
+          state.bots = state.bots.filter(x => x.id !== del.dataset.deleteBot);
+          if (state.targetBotId === del.dataset.deleteBot) state.targetBotId = 'all';
+          saveState();
+          renderBots();
+          renderChatControls();
+          renderNav();
+          showToast('Bot removed');
+        }
+      });
+
+      // Memory Vault CRUD
+      document.getElementById('memoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('memTitleInput').value.trim();
+        const content = document.getElementById('memContentInput').value.trim();
+        if (!title || !content) return;
+        state.memories.unshift({ id: 'mem-' + Date.now(), title, content, enabled: true });
+        document.getElementById('memTitleInput').value = '';
+        document.getElementById('memContentInput').value = '';
+        saveState();
+        renderMemories();
+        renderNav();
+        showToast('Memory added');
+      });
+
+      document.getElementById('memoryList').addEventListener('click', (e) => {
+        const tog = e.target.closest('[data-toggle-mem]');
+        if (tog) {
+          const m = state.memories.find(x => x.id === tog.dataset.toggleMem);
+          if (m) { m.enabled = !m.enabled; saveState(); renderMemories(); renderNav(); }
+          return;
+        }
+        const del = e.target.closest('[data-delete-mem]');
+        if (del) {
+          state.memories = state.memories.filter(x => x.id !== del.dataset.deleteMem);
+          saveState();
+          renderMemories();
+          renderNav();
+          showToast('Memory deleted');
+        }
+      });
+
+      // Settings handlers
+      document.getElementById('providerSelect').addEventListener('change', syncProviderFields);
+      document.querySelectorAll('[data-toggle-vis]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById(btn.dataset.toggleVis);
+          const isPw = inp.type === 'password';
+          inp.type = isPw ? 'text' : 'password';
+          btn.textContent = isPw ? 'Hide' : 'Show';
+        });
+      });
+
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        state.settings = {
+          provider: document.getElementById('providerSelect').value,
+          openrouterKey: document.getElementById('orKeyInput').value.trim(),
+          openrouterModel: document.getElementById('orModelInput').value.trim() || 'openrouter/free',
+          geminiKey: document.getElementById('geminiKeyInput').value.trim(),
+          geminiModel: document.getElementById('geminiModelInput').value.trim() || 'gemini-2.5-flash',
+          ghRepo: document.getElementById('ghRepoInput').value.trim(),
+          ghWorkflow: document.getElementById('ghWorkflowInput').value.trim(),
+          ghToken: document.getElementById('ghTokenInput').value.trim()
+        };
+        saveState();
+        renderHeader();
+        showToast('Settings saved');
+      });
+
+      // Render Modal & GitHub Actions Dispatch
+      const renderModal = document.getElementById('renderModal');
+      document.getElementById('btnQuickRender').addEventListener('click', () => {
+        const botMsgs = state.messages.filter(m => m.senderType === 'bot' && !m.typing);
+        const directorMsg = [...botMsgs].reverse().find(m => m.botId === 'director');
+        const userMsgs = state.messages.filter(m => m.senderType === 'user');
+        const lastPrompt = userMsgs.length ? userMsgs[userMsgs.length - 1].text : '';
+        const autoTitle = lastPrompt ? lastPrompt.slice(0, 64) : 'Your Life as Doctor Doom';
+        const payload = directorMsg
+          ? directorMsg.text
+          : (botMsgs.length
+              ? botMsgs.slice(-4).map(m => `[${m.senderName}]\n${m.text}`).join('\n\n---\n\n')
+              : 'Run a squad prompt first (e.g., "60s Doctor Doom opener") to generate a render package.');
+        document.getElementById('renderTitleInput').value = autoTitle;
+        document.getElementById('renderPayloadText').value = payload;
+        document.getElementById('renderStatusMsg').classList.add('hidden');
+        renderModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseRenderModal').addEventListener('click', () => renderModal.classList.add('hidden'));
+      document.getElementById('btnCopyRenderPayload').addEventListener('click', () => {
+        copyText(document.getElementById('renderPayloadText').value);
+      });
+
+      document.getElementById('btnDispatchGitHub').addEventListener('click', async () => {
+        const statusEl = document.getElementById('renderStatusMsg');
+        const { ghRepo, ghWorkflow, ghToken } = state.settings;
+        if (!ghRepo || !ghWorkflow || !ghToken) {
+          statusEl.textContent = 'Add your GitHub repo, workflow filename, and Personal Access Token in API & Render settings first (or tap Copy Package).';
+          statusEl.className = 'text-xs rounded-xl px-3 py-2 border bg-amber-500/15 border-amber-500/40 text-amber-200';
+          statusEl.classList.remove('hidden');
+          return;
+        }
+        statusEl.textContent = 'Triggering GitHub Actions workflow...';
+        statusEl.className = 'text-xs rounded-xl px-3 py-2 border bg-blue-500/15 border-blue-500/40 text-blue-200';
+        statusEl.classList.remove('hidden');
+        try {
+          const res = await fetch(`https://api.github.com/repos/${ghRepo}/actions/workflows/${ghWorkflow}/dispatches`, {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': 'Bearer ' + ghToken,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              ref: 'main',
+              inputs: {
+                title: (document.getElementById('renderTitleInput').value || 'Behind the Mask Episode').trim(),
+                script: (document.getElementById('renderPayloadText').value || '').trim()
+              }
+            })
+          });
+          if (res.status === 204 || res.ok) {
+            const actionsUrl = `https://github.com/${ghRepo}/actions`;
+            statusEl.innerHTML = `Dispatched to <strong>${escapeHtml(ghRepo)}</strong> (${escapeHtml(ghWorkflow)}) with your title &amp; script! <a href="${actionsUrl}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-white ml-1">Open GitHub Actions →</a>`;
+            statusEl.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-500/15 border-emerald-500/40 text-emerald-200';
+          } else {
+            const err = await res.text();
+            throw new Error(`GitHub HTTP ${res.status}: ${err.slice(0, 120)}`);
+          }
+        } catch (err) {
+          statusEl.textContent = 'Dispatch failed: ' + err.message;
+          statusEl.className = 'text-xs rounded-xl px-3 py-2 border bg-red-500/15 border-red-500/40 text-red-200';
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
