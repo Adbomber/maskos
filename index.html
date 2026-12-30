@@ -212,7 +212,7 @@
             <button id="btnClearChat" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 transition text-left">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Room
             </button>
-            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.5</div>
+            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.6</div>
           </div>
         </div>
       </header>
@@ -628,15 +628,25 @@
                 </div>
                 <div class="space-y-1">
                   <label for="speechifyVoiceInput" class="block text-[11px] font-semibold text-gray-400">Voice ID</label>
-                  <input id="speechifyVoiceInput" list="speechifyVoiceDatalist" type="text" placeholder="geffen_32" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                  <input id="speechifyVoiceInput" list="speechifyVoiceDatalist" type="text" placeholder="dominic_32" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
                   <datalist id="speechifyVoiceDatalist">
-                    <option value="geffen_32">Geffen (Narrator)</option>
-                    <option value="dominic">Dominic</option>
-                    <option value="henry">Henry</option>
-                    <option value="harper">Harper</option>
+                    <option value="dominic_32">Dominic (Male · simba-3.2/3.5)</option>
+                    <option value="wyatt_32">Wyatt (Male · simba-3.2/3.5)</option>
+                    <option value="edmund_32">Edmund (Male · simba-3.2/3.5)</option>
+                    <option value="hugh_32">Hugh (Male · simba-3.2/3.5)</option>
+                    <option value="geffen_32">Geffen (Female · simba-3.2/3.5)</option>
+                    <option value="harper_32">Harper (Female · simba-3.2/3.5)</option>
+                    <option value="beatrice_32">Beatrice (Female · simba-3.2/3.5)</option>
+                    <option value="imogen_32">Imogen (Female · simba-3.2/3.5)</option>
+                    <option value="george">George (Male · simba-3.0)</option>
+                    <option value="henry">Henry (Male · simba-3.0)</option>
+                    <option value="oliver">Oliver (Male · simba-3.0)</option>
+                    <option value="carly">Carly (Female · simba-3.0)</option>
                   </datalist>
                 </div>
               </div>
+              <div id="speechifyVoicesStatus" class="text-[11px] text-gray-400">Default narrator: <span class="text-cyan-300 font-semibold">dominic_32</span> (male) · Tap <strong>Load Voices</strong> to pick from your account.</div>
+              <div id="speechifyVoicesPicker" class="hidden flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pt-1"></div>
             </div>
 
             <div class="pt-2 border-t border-borderdark space-y-3">
@@ -2411,7 +2421,7 @@
         document.getElementById('ghTokenInput').value = s.ghToken || '';
         if (document.getElementById('speechifyKeyInput')) document.getElementById('speechifyKeyInput').value = s.speechifyKey || '';
         if (document.getElementById('speechifyModelInput')) document.getElementById('speechifyModelInput').value = s.speechifyModel || 'simba-3.5';
-        if (document.getElementById('speechifyVoiceInput')) document.getElementById('speechifyVoiceInput').value = s.speechifyVoiceId || 'geffen_32';
+        if (document.getElementById('speechifyVoiceInput')) document.getElementById('speechifyVoiceInput').value = s.speechifyVoiceId || 'dominic_32';
         document.getElementById('ghSyncPathInput').value = s.ghSyncPath || 'maskos_sync.json';
         document.getElementById('webhookUrlInput').value = s.webhookUrl || '';
         document.getElementById('syncLastTime').textContent = state.lastSyncedAt ? 'Synced ' + state.lastSyncedAt : 'Not synced yet';
@@ -3819,7 +3829,7 @@
           ghToken: document.getElementById('ghTokenInput').value.trim(),
           speechifyKey: (document.getElementById('speechifyKeyInput')?.value || '').trim(),
           speechifyModel: (document.getElementById('speechifyModelInput')?.value || 'simba-3.5').trim(),
-          speechifyVoiceId: (document.getElementById('speechifyVoiceInput')?.value || 'geffen_32').trim() || 'geffen_32',
+          speechifyVoiceId: (document.getElementById('speechifyVoiceInput')?.value || 'dominic_32').trim() || 'dominic_32',
           ghSyncPath: document.getElementById('ghSyncPathInput').value.trim() || 'maskos_sync.json',
           webhookUrl: document.getElementById('webhookUrlInput').value.trim()
         };
@@ -5027,39 +5037,87 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
           .trim();
       }
 
+      function cleanSpeechifyKey(raw) {
+        return String(raw || '').trim().replace(/^Bearer\s+/i, '').trim();
+      }
+
       document.getElementById('btnLoadSpeechifyVoices')?.addEventListener('click', async () => {
-        const key = (document.getElementById('speechifyKeyInput')?.value || state.settings.speechifyKey || '').trim();
-        const model = (document.getElementById('speechifyModelInput')?.value || state.settings.speechifyModel || 'simba-3.5').trim();
-        if (!key) { showToast('Paste your Speechify API key first'); return; }
-        showToast('Loading Speechify voices...');
+        const key = cleanSpeechifyKey(document.getElementById('speechifyKeyInput')?.value || state.settings.speechifyKey || '');
+        const model = (document.getElementById('speechifyModelInput')?.value || state.settings.speechifyModel || 'simba-3.2').trim();
+        const statusEl = document.getElementById('speechifyVoicesStatus');
+        const pickerEl = document.getElementById('speechifyVoicesPicker');
+        if (!key) {
+          if (statusEl) statusEl.innerHTML = '<span class="text-red-400">Paste your Speechify API key (starts with sk_) first.</span>';
+          showToast('Paste your Speechify API key first');
+          return;
+        }
+        if (statusEl) statusEl.textContent = 'Loading voices from Speechify...';
+        if (pickerEl) pickerEl.classList.add('hidden');
         try {
-          const res = await fetch(`https://api.speechify.ai/v1/voices?model=${encodeURIComponent(model)}`, {
+          let res = await fetch(`https://api.speechify.ai/v1/voices?model=${encodeURIComponent(model)}`, {
             headers: { 'Authorization': `Bearer ${key}` }
           });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          const list = Array.isArray(data) ? data : (data.voices || data.data || []);
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status}${errTxt ? ': ' + errTxt.slice(0, 120) : ''}`);
+          }
+          let data = await res.json();
+          let list = Array.isArray(data) ? data : (data.voices || data.data || []);
+          if (!list.length) {
+            res = await fetch('https://api.speechify.ai/v1/voices', {
+              headers: { 'Authorization': `Bearer ${key}` }
+            });
+            if (res.ok) {
+              data = await res.json();
+              list = Array.isArray(data) ? data : (data.voices || data.data || []);
+            }
+          }
           const dl = document.getElementById('speechifyVoiceDatalist');
           if (dl && list.length) {
-            dl.innerHTML = list.slice(0, 80).map(v => {
+            dl.innerHTML = list.slice(0, 100).map(v => {
               const id = escapeHtml(v.id || v.voice_id || '');
               const name = escapeHtml(v.display_name || v.name || id);
-              return `<option value="${id}">${name}</option>`;
+              const g = v.gender ? ` (${escapeHtml(v.gender)})` : '';
+              return `<option value="${id}">${name}${g}</option>`;
             }).join('');
-            showToast(`Loaded ${list.length} Speechify voices ✓`);
+          }
+          if (pickerEl && list.length) {
+            pickerEl.innerHTML = list.slice(0, 60).map(v => {
+              const id = v.id || v.voice_id || '';
+              const name = v.display_name || v.name || id;
+              const g = v.gender ? ` · ${v.gender}` : '';
+              return `<button type="button" data-pick-voice="${escapeHtml(id)}" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderdark text-[11px] text-gray-200 hover:border-cyan-400 hover:text-cyan-200 transition">${escapeHtml(name)}<span class="text-gray-400">${escapeHtml(g)}</span></button>`;
+            }).join('');
+            pickerEl.classList.remove('hidden');
+            pickerEl.querySelectorAll('[data-pick-voice]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const vid = btn.getAttribute('data-pick-voice');
+                const inp = document.getElementById('speechifyVoiceInput');
+                if (inp) inp.value = vid;
+                state.settings.speechifyVoiceId = vid;
+                saveState();
+                pickerEl.querySelectorAll('[data-pick-voice]').forEach(b => b.classList.remove('border-cyan-400', 'text-cyan-200'));
+                btn.classList.add('border-cyan-400', 'text-cyan-200');
+                if (statusEl) statusEl.innerHTML = `Selected: <span class="text-cyan-300 font-semibold">${escapeHtml(vid)}</span> (saved)`;
+              });
+            });
+            if (statusEl) statusEl.innerHTML = `<span class="text-emerald-400">Loaded ${list.length} voices.</span> Tap any voice below to select it:`;
+            showToast(`Loaded ${list.length} voices`);
           } else {
-            showToast('Connected — type any voice_id (e.g. geffen_32)');
+            if (statusEl) statusEl.innerHTML = 'Connected, but no voices returned for this filter. Try <span class="text-cyan-300">dominic_32</span>, <span class="text-cyan-300">wyatt_32</span>, or <span class="text-cyan-300">edmund_32</span>.';
           }
         } catch (err) {
-          showToast('Could not fetch voices (' + (err.message || 'check key/CORS') + ')');
+          const msg = err.message || 'network/key error';
+          if (statusEl) statusEl.innerHTML = `<span class="text-red-400">Load failed: ${escapeHtml(msg)}</span>`;
+          showToast('Load failed: ' + msg);
         }
       });
 
       let lastSpeechifyBlobUrl = null;
       document.getElementById('btnGenerateSpeechifyVo')?.addEventListener('click', async () => {
-        const key = (state.settings.speechifyKey || document.getElementById('speechifyKeyInput')?.value || '').trim();
-        const model = (state.settings.speechifyModel || document.getElementById('speechifyModelInput')?.value || 'simba-3.5').trim();
-        const voiceId = (state.settings.speechifyVoiceId || document.getElementById('speechifyVoiceInput')?.value || 'geffen_32').trim();
+        const key = cleanSpeechifyKey(document.getElementById('speechifyKeyInput')?.value || state.settings.speechifyKey || '');
+        const model = (document.getElementById('speechifyModelInput')?.value || state.settings.speechifyModel || 'simba-3.2').trim();
+        const voiceId = (document.getElementById('speechifyVoiceInput')?.value || state.settings.speechifyVoiceId || 'dominic_32').trim();
         const statusEl = document.getElementById('speechifyVoStatus');
         const playerWrap = document.getElementById('speechifyVoPlayerWrap');
         const audioEl = document.getElementById('speechifyVoAudio');
