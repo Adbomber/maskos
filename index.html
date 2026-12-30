@@ -5092,14 +5092,24 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
       });
 
       // Speechify API Voiceover Engine (https://api.speechify.ai/v1/audio/speech)
+            function stripNestedBrackets(str) {
+        let out = '';
+        let depth = 0;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (ch === '[') { depth++; continue; }
+          if (ch === ']' && depth > 0) { depth--; continue; }
+          if (depth === 0) out += ch;
+        }
+        return out;
+      }
+
       function cleanScriptForTts(raw) {
         const s = String(raw || '');
-        // Priority 1: If the message contains a <speak>...</speak> block, extract ONLY that!
         const speakMatches = s.match(/<speak\b[^>]*>[\s\S]*?<\/speak>/gi);
         if (speakMatches && speakMatches.length) {
           return speakMatches.join('\n').trim();
         }
-        // Priority 2: If there are **VO:** or VO: lines, extract only those spoken lines
         const voLines = [];
         for (const line of s.split(/\r?\n/)) {
           const m = line.match(/^\s*(?:[-*]\s*)?(?:\*\*)?(?:VO|VOICEOVER|NARRATOR(?:\s*\([^)]*\))?|DOOM)(?:\*\*)?\s*:\s*(.+)$/i);
@@ -5110,12 +5120,7 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
         if (voLines.length >= 2) {
           return voLines.join(' ').replace(/\s+/g, ' ').trim();
         }
-        // Priority 3: Strip all visual/HUD/header/handoff/SFX blocks
-        return s
-          .replace(/\[VISUAL[\s\S]*?\]/gi, ' ')
-          .replace(/\[TOP[-‑\s]?LEFT BADGE[\s\S]*?\]/gi, ' ')
-          .replace(/\[BOTTOM[-‑\s]?LEFT HUD[\s\S]*?\]/gi, ' ')
-          .replace(/\[(pause|quiet|build|cut)[^\]]*\]/gi, ' ')
+        return stripNestedBrackets(s)
           .replace(/^\s*#{1,6}\s+.*$/gm, ' ')
           .replace(/^\s*(?:[-*]\s*)?\*\*(?:VISUAL|BADGE|BANNER|HUD|SFX|TOP|BOTTOM|BEAT|SCENE|NOTE|CTR|THUMB|TITLE|HOOK|REVERSAL|CHECKER|STORYBOARD|DIRECTOR|ANALYST|SHOWRUNNER)[^\n]*$/gim, ' ')
           .replace(/^\s*@[A-Za-z]+\b[^\n]*$/gm, ' ')
