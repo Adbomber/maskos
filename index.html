@@ -5249,12 +5249,13 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
         showToast('Script copied & MP3 saved — attach to Mail');
       });
 
-            function splitForSpeechify(raw, maxChars = 1800) {
+                  function splitForSpeechify(raw, maxChars = 1400) {
         const hasSpeak = /^\s*<speak[\s>]/i.test(raw) && /<\/speak>\s*$/i.test(raw);
-        const inner = hasSpeak
-          ? raw.replace(/^\s*<speak[^>]*>/i, '').replace(/<\/speak>\s*$/i, '').trim()
-          : raw.trim();
-        const spokenLen = (s) => s.replace(/<[^>]*>/g, '').length;
+        const inner = (hasSpeak
+          ? raw.replace(/^\s*<speak[^>]*>/i, '').replace(/<\/speak>\s*$/i, '')
+          : raw
+        ).replace(/<\/?speak[^>]*>/gi, ' ').trim();
+        const spokenLen = (s) => s.length;
         const sentences = inner.match(/[^.!?\n]+(?:[.!?]+["'”’)]*|\n+|$)/g) || [inner];
         const chunks = [];
         let current = '';
@@ -5315,7 +5316,7 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
           statusEl.textContent = 'Add or sync your voiceover text first.';
           return;
         }
-        const chunks = splitForSpeechify(spoken, 1800);
+        const chunks = splitForSpeechify(spoken, 1400);
         const btn = document.getElementById('btnGenerateSpeechifyVo');
         btn.disabled = true;
         try {
