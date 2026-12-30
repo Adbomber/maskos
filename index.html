@@ -212,7 +212,7 @@
             <button id="btnClearChat" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 transition text-left">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Room
             </button>
-            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.7</div>
+            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.8</div>
           </div>
         </div>
       </header>
@@ -5093,11 +5093,32 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
 
       // Speechify API Voiceover Engine (https://api.speechify.ai/v1/audio/speech)
       function cleanScriptForTts(raw) {
-        return String(raw || '')
+        const s = String(raw || '');
+        // Priority 1: If the message contains a <speak>...</speak> block, extract ONLY that!
+        const speakMatches = s.match(/<speak\b[^>]*>[\s\S]*?<\/speak>/gi);
+        if (speakMatches && speakMatches.length) {
+          return speakMatches.join('\n').trim();
+        }
+        // Priority 2: If there are **VO:** or VO: lines, extract only those spoken lines
+        const voLines = [];
+        for (const line of s.split(/\r?\n/)) {
+          const m = line.match(/^\s*(?:[-*]\s*)?(?:\*\*)?(?:VO|VOICEOVER|NARRATOR(?:\s*\([^)]*\))?|DOOM)(?:\*\*)?\s*:\s*(.+)$/i);
+          if (m && m[1]) {
+            voLines.push(m[1].replace(/\*\*|\*|`+/g, '').trim());
+          }
+        }
+        if (voLines.length >= 2) {
+          return voLines.join(' ').replace(/\s+/g, ' ').trim();
+        }
+        // Priority 3: Strip all visual/HUD/header/handoff/SFX blocks
+        return s
           .replace(/\[VISUAL[\s\S]*?\]/gi, ' ')
           .replace(/\[TOP[-‑\s]?LEFT BADGE[\s\S]*?\]/gi, ' ')
           .replace(/\[BOTTOM[-‑\s]?LEFT HUD[\s\S]*?\]/gi, ' ')
           .replace(/\[(pause|quiet|build|cut)[^\]]*\]/gi, ' ')
+          .replace(/^\s*#{1,6}\s+.*$/gm, ' ')
+          .replace(/^\s*(?:[-*]\s*)?\*\*(?:VISUAL|BADGE|BANNER|HUD|SFX|TOP|BOTTOM|BEAT|SCENE|NOTE|CTR|THUMB|TITLE|HOOK|REVERSAL|CHECKER|STORYBOARD|DIRECTOR|ANALYST|SHOWRUNNER)[^\n]*$/gim, ' ')
+          .replace(/^\s*@[A-Za-z]+\b[^\n]*$/gm, ' ')
           .replace(/^\s*\*\*(?:TOP|BOTTOM|VISUAL|NARRATOR|0-\d+s|Your Life)[^\n]*$/gim, ' ')
           .replace(/^[\s\-*]*\b(?:NARRATOR(?:\s*\([^)]*\))?|DOOM|SHOWRUNNER|DIRECTOR|SCOUT|ANALYST)\s*:\s*/gim, '')
           .replace(/\*\*|\*|`|---+/g, '')
