@@ -212,7 +212,7 @@
             <button id="btnClearChat" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 transition text-left">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Room
             </button>
-            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.3</div>
+            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.4</div>
           </div>
         </div>
       </header>
@@ -257,6 +257,9 @@
               </button>
               <button id="btnPlusRender" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-neutral-100 hover:bg-white/10 transition text-left">
                 <i data-lucide="clapperboard" class="w-4 h-4 text-purple-300"></i> Render Video
+              </button>
+              <button id="btnPlusEmailGemini" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-neutral-100 hover:bg-white/10 transition text-left">
+                <i data-lucide="mail" class="w-4 h-4 text-amber-300"></i> Email to Gemini Render
               </button>
               <button id="btnPlusTeach" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-neutral-100 hover:bg-white/10 transition text-left">
                 <i data-lucide="graduation-cap" class="w-4 h-4 text-cyan-300"></i> Teach from Reference
@@ -821,6 +824,9 @@
         <button id="btnCopyRenderPayload" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-borderdark text-white border border-borderdark transition">
           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
           <span>Copy Package</span>
+        </button>
+        <button id="btnEmailGeminiRender" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-black hover:bg-emerald-400 transition inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email to Gemini
         </button>
         <button id="btnDispatchGitHub" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ambermask text-obsidian hover:bg-neutral-200 transition">
           <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
@@ -4902,6 +4908,48 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
       });
       document.getElementById('btnModalPullQa')?.addEventListener('click', () => {
         pullLatestVideoQa({ silent: false });
+      });
+
+      // 1-Tap Email to Gemini Scheduled Action ([BTM-RENDER])
+      function sendScriptToGeminiEmail(fromModal) {
+        let title = (document.getElementById('renderTitleInput')?.value || '').trim();
+        let script = (document.getElementById('renderPayloadText')?.value || '').trim();
+        if (!fromModal || !script) {
+          const room = getCurrentRoom();
+          const msgs = (room && Array.isArray(room.messages)) ? room.messages : [];
+          const botMsgs = msgs.filter(m => m.senderType === 'bot' && m.text && !m.text.startsWith('Thinking'));
+          const latest = botMsgs.slice(-3).map(m => `[${m.senderName || 'Bot'}]\n${m.text}`).join('\n\n---\n\n');
+          if (latest) script = latest;
+          if (!title) {
+            const firstUser = [...msgs].reverse().find(m => m.senderType === 'user' && m.text);
+            title = firstUser ? firstUser.text.slice(0, 48).replace(/\s+/g, ' ') : 'MaskOS Episode';
+          }
+        }
+        if (!script) {
+          showToast('Write a script with your squad first');
+          return;
+        }
+        const toAddr = (state.settings.geminiEmail || 'abdielmolinar1@gmail.com').trim();
+        const subject = `[BTM-RENDER] ${title || 'MaskOS Episode'}`;
+        // Always copy full script to clipboard in case iOS Mail truncates long mailto bodies
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(script).catch(() => {});
+        }
+        const maxBody = 1700;
+        const bodyText = script.length > maxBody
+          ? script.slice(0, maxBody) + '\n\n[Full script copied to your clipboard — paste if truncated]'
+          : script;
+        const mailtoUrl = `mailto:${encodeURIComponent(toAddr)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+        window.location.href = mailtoUrl;
+        showToast('Opening [BTM-RENDER] email to Gemini ✓');
+      }
+
+      document.getElementById('btnPlusEmailGemini')?.addEventListener('click', () => {
+        composerPlusMenu?.classList.add('hidden');
+        sendScriptToGeminiEmail(false);
+      });
+      document.getElementById('btnEmailGeminiRender')?.addEventListener('click', () => {
+        sendScriptToGeminiEmail(true);
       });
 
       renderAll();
