@@ -5108,7 +5108,7 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
         const s = String(raw || '');
         const speakMatches = s.match(/<speak\b[^>]*>[\s\S]*?<\/speak>/gi);
         if (speakMatches && speakMatches.length) {
-          return speakMatches.join('\n').trim();
+          return stripNestedBrackets(speakMatches.join('\n')).replace(/\s+/g, ' ').trim();
         }
         const voLines = [];
         for (const line of s.split(/\r?\n/)) {
