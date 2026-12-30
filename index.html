@@ -5244,6 +5244,53 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
         showToast('Script copied & MP3 saved — attach to Mail');
       });
 
+            function splitForSpeechify(raw, maxChars = 1800) {
+        const hasSpeak = /^\s*<speak[\s>]/i.test(raw) && /<\/speak>\s*$/i.test(raw);
+        const inner = hasSpeak
+          ? raw.replace(/^\s*<speak[^>]*>/i, '').replace(/<\/speak>\s*$/i, '').trim()
+          : raw.trim();
+        const spokenLen = (s) => s.replace(/<[^>]*>/g, '').length;
+        const sentences = inner.match(/[^.!?\n]+(?:[.!?]+["'”’)]*|\n+|$)/g) || [inner];
+        const chunks = [];
+        let current = '';
+        for (const rawPart of sentences) {
+          const part = rawPart.trim();
+          if (!part) continue;
+          if (spokenLen(part) > maxChars) {
+            if (current) { chunks.push(current); current = ''; }
+            let wordBuf = '';
+            for (const word of part.split(/\s+/)) {
+              const next = wordBuf ? `${wordBuf} ${word}` : word;
+              if (spokenLen(next) > maxChars && wordBuf) {
+                chunks.push(wordBuf);
+                wordBuf = word;
+              } else {
+                wordBuf = next;
+              }
+            }
+            if (wordBuf) current = wordBuf;
+            continue;
+          }
+          const candidate = current ? `${current} ${part}` : part;
+          if (spokenLen(candidate) > maxChars && current) {
+            chunks.push(current);
+            current = part;
+          } else {
+            current = candidate;
+          }
+        }
+        if (current) chunks.push(current);
+        return chunks.map((c) => (hasSpeak ? `<speak>${c}</speak>` : c));
+      }
+
+      function stripId3v2(bytes) {
+        if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+          const size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+          return bytes.slice(Math.min(10 + size, bytes.length));
+        }
+        return bytes;
+      }
+
       document.getElementById('btnGenerateSpeechifyVo')?.addEventListener('click', async () => {
         const key = cleanSpeechifyKey(document.getElementById('speechifyKeyInput')?.value || state.settings.speechifyKey || '');
         const model = (document.getElementById('speechifyModelInput')?.value || state.settings.speechifyModel || 'simba-3.2').trim();
@@ -5263,41 +5310,51 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
           statusEl.textContent = 'Add or sync your voiceover text first.';
           return;
         }
+        const chunks = splitForSpeechify(spoken, 1800);
         const btn = document.getElementById('btnGenerateSpeechifyVo');
         btn.disabled = true;
-        statusEl.textContent = `Generating ${spoken.length} chars with ${voiceId} (${model})...`;
         try {
-          const res = await fetch('https://api.speechify.ai/v1/audio/speech', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${key}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              input: spoken.slice(0, 19500),
-              voice_id: voiceId,
-              audio_format: 'mp3',
-              model
-            })
-          });
-          if (!res.ok) {
-            const errTxt = await res.text();
-            throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
+          const parts = [];
+          let totalBilled = 0;
+          for (let i = 0; i < chunks.length; i++) {
+            const chunk = chunks[i];
+            statusEl.textContent = chunks.length > 1
+              ? `Generating part ${i + 1}/${chunks.length} (${chunk.length} chars) with ${voiceId}...`
+              : `Generating ${chunk.length} chars with ${voiceId} (${model})...`;
+            const res = await fetch('https://api.speechify.ai/v1/audio/speech', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${key}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                input: chunk,
+                voice_id: voiceId,
+                audio_format: 'mp3',
+                model
+              })
+            });
+            if (!res.ok) {
+              const errTxt = await res.text();
+              throw new Error(`Part ${i + 1}/${chunks.length} HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
+            }
+            const json = await res.json();
+            if (!json.audio_data) throw new Error(`Part ${i + 1}/${chunks.length}: No audio_data returned`);
+            const bin = atob(json.audio_data);
+            const bytes = new Uint8Array(bin.length);
+            for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+            parts.push(i === 0 ? bytes : stripId3v2(bytes));
+            totalBilled += json.billable_characters_count || chunk.length;
           }
-          const json = await res.json();
-          if (!json.audio_data) throw new Error('No audio_data returned');
-          const bin = atob(json.audio_data);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const blob = new Blob([bytes], { type: 'audio/mpeg' });
+          const blob = new Blob(parts, { type: 'audio/mpeg' });
           if (lastSpeechifyBlobUrl) URL.revokeObjectURL(lastSpeechifyBlobUrl);
           lastSpeechifyBlob = blob;
           lastSpeechifyBlobUrl = URL.createObjectURL(blob);
           audioEl.src = lastSpeechifyBlobUrl;
           dlEl.href = lastSpeechifyBlobUrl;
           playerWrap.classList.remove('hidden');
-          const used = json.billable_characters_count || spoken.length;
-          statusEl.textContent = `Ready! ${used} chars billed · ${voiceId} (${model}). Tap Share VO + Script to Mail.`;
+          const partNote = chunks.length > 1 ? ` (${chunks.length} parts stitched)` : '';
+          statusEl.textContent = `Ready! ${totalBilled} chars billed${partNote} · ${voiceId} (${model}). Tap Share VO + Script to Mail.`;
           showToast('Speechify MP3 ready!');
         } catch (err) {
           statusEl.textContent = 'Speechify error: ' + (err.message || 'request failed');
