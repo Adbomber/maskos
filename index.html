@@ -212,7 +212,7 @@
             <button id="btnClearChat" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 transition text-left">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Room
             </button>
-            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.4</div>
+            <div class="px-3 pt-1 pb-0.5 text-[10px] font-mono text-neutral-500">MaskOS v3.5</div>
           </div>
         </div>
       </header>
@@ -601,6 +601,44 @@
               </div>
             </div>
 
+            <!-- Speechify Free Voiceover API (500K chars/mo, Commercial Use) -->
+            <div class="rounded-2xl bg-surface border border-borderdark p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Speechify Voiceover API (Free Commercial)</h4>
+                  <p class="text-[11px] text-gray-400">Free key at <a href="https://platform.speechify.ai" target="_blank" rel="noopener" class="underline text-cyan-300">platform.speechify.ai</a> (500K chars/mo, no card).</p>
+                </div>
+                <button id="btnLoadSpeechifyVoices" type="button" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderdark text-[11px] font-semibold text-cyan-300 hover:border-cyan-400/50 transition">Load Voices</button>
+              </div>
+              <div class="space-y-1">
+                <label for="speechifyKeyInput" class="block text-[11px] font-semibold text-gray-400">Speechify API Key (saved only on this device)</label>
+                <div class="flex gap-2">
+                  <input id="speechifyKeyInput" type="password" placeholder="Paste Speechify API key..." class="flex-1 rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                  <button type="button" data-toggle-vis="speechifyKeyInput" class="px-3 rounded-xl bg-elevated border border-borderdark text-xs text-gray-300 hover:text-white">Show</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <label for="speechifyModelInput" class="block text-[11px] font-semibold text-gray-400">Model</label>
+                  <select id="speechifyModelInput" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                    <option value="simba-3.5">simba-3.5 (Most expressive)</option>
+                    <option value="simba-3.2">simba-3.2 (500K free / English)</option>
+                    <option value="simba-3.0">simba-3.0 (Multilingual)</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label for="speechifyVoiceInput" class="block text-[11px] font-semibold text-gray-400">Voice ID</label>
+                  <input id="speechifyVoiceInput" list="speechifyVoiceDatalist" type="text" placeholder="geffen_32" class="w-full rounded-xl bg-elevated border border-borderdark px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                  <datalist id="speechifyVoiceDatalist">
+                    <option value="geffen_32">Geffen (Narrator)</option>
+                    <option value="dominic">Dominic</option>
+                    <option value="henry">Henry</option>
+                    <option value="harper">Harper</option>
+                  </datalist>
+                </div>
+              </div>
+            </div>
+
             <div class="pt-2 border-t border-borderdark space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
@@ -818,6 +856,23 @@
       <div class="space-y-1">
         <label for="renderPayloadText" class="block text-[11px] font-semibold text-gray-400">Scene Script (workflow input: script)</label>
         <textarea id="renderPayloadText" rows="6" class="w-full rounded-xl bg-obsidian border border-borderdark p-3 text-xs font-mono text-gray-200 focus:border-ambermask focus:outline-none"></textarea>
+      </div>
+
+      <!-- 1-Tap Speechify Voiceover Generator -->
+      <div class="rounded-xl bg-obsidian border border-borderdark p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Speechify Voiceover (MP3)</span>
+          <button id="btnGenerateSpeechifyVo" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-cyan-400 text-black hover:bg-cyan-300 transition inline-flex items-center gap-1.5">
+            <i data-lucide="mic" class="w-3 h-3"></i> Generate VO
+          </button>
+        </div>
+        <div id="speechifyVoStatus" class="text-[11px] text-gray-400">Strips [VISUAL:] notes automatically and speaks only clean narration &amp; dialogue.</div>
+        <div id="speechifyVoPlayerWrap" class="hidden space-y-2 pt-1">
+          <audio id="speechifyVoAudio" controls class="w-full h-9"></audio>
+          <a id="speechifyVoDownload" download="btm-voiceover.mp3" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white text-black hover:bg-neutral-200 transition">
+            <i data-lucide="download" class="w-3 h-3"></i> Save MP3 (Attach to Email)
+          </a>
+        </div>
       </div>
       <div id="renderStatusMsg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
       <div class="flex flex-wrap justify-end gap-2">
@@ -2354,6 +2409,9 @@
         document.getElementById('ghRepoInput').value = s.ghRepo || '';
         document.getElementById('ghWorkflowInput').value = s.ghWorkflow || '';
         document.getElementById('ghTokenInput').value = s.ghToken || '';
+        if (document.getElementById('speechifyKeyInput')) document.getElementById('speechifyKeyInput').value = s.speechifyKey || '';
+        if (document.getElementById('speechifyModelInput')) document.getElementById('speechifyModelInput').value = s.speechifyModel || 'simba-3.5';
+        if (document.getElementById('speechifyVoiceInput')) document.getElementById('speechifyVoiceInput').value = s.speechifyVoiceId || 'geffen_32';
         document.getElementById('ghSyncPathInput').value = s.ghSyncPath || 'maskos_sync.json';
         document.getElementById('webhookUrlInput').value = s.webhookUrl || '';
         document.getElementById('syncLastTime').textContent = state.lastSyncedAt ? 'Synced ' + state.lastSyncedAt : 'Not synced yet';
@@ -3759,6 +3817,9 @@
           ghRepo: document.getElementById('ghRepoInput').value.trim(),
           ghWorkflow: document.getElementById('ghWorkflowInput').value.trim(),
           ghToken: document.getElementById('ghTokenInput').value.trim(),
+          speechifyKey: (document.getElementById('speechifyKeyInput')?.value || '').trim(),
+          speechifyModel: (document.getElementById('speechifyModelInput')?.value || 'simba-3.5').trim(),
+          speechifyVoiceId: (document.getElementById('speechifyVoiceInput')?.value || 'geffen_32').trim() || 'geffen_32',
           ghSyncPath: document.getElementById('ghSyncPathInput').value.trim() || 'maskos_sync.json',
           webhookUrl: document.getElementById('webhookUrlInput').value.trim()
         };
@@ -4950,6 +5011,112 @@ Edit or paste your style notes directly here, then tap "Teach Whole Squad" to sa
       });
       document.getElementById('btnEmailGeminiRender')?.addEventListener('click', () => {
         sendScriptToGeminiEmail(true);
+      });
+
+      // Speechify API Voiceover Engine (https://api.speechify.ai/v1/audio/speech)
+      function cleanScriptForTts(raw) {
+        return String(raw || '')
+          .replace(/\[VISUAL[\s\S]*?\]/gi, ' ')
+          .replace(/\[TOP[-‑\s]?LEFT BADGE[\s\S]*?\]/gi, ' ')
+          .replace(/\[BOTTOM[-‑\s]?LEFT HUD[\s\S]*?\]/gi, ' ')
+          .replace(/\[(pause|quiet|build|cut)[^\]]*\]/gi, ' ')
+          .replace(/^\s*\*\*(?:TOP|BOTTOM|VISUAL|NARRATOR|0-\d+s|Your Life)[^\n]*$/gim, ' ')
+          .replace(/^[\s\-*]*\b(?:NARRATOR(?:\s*\([^)]*\))?|DOOM|SHOWRUNNER|DIRECTOR|SCOUT|ANALYST)\s*:\s*/gim, '')
+          .replace(/\*\*|\*|`|---+/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      document.getElementById('btnLoadSpeechifyVoices')?.addEventListener('click', async () => {
+        const key = (document.getElementById('speechifyKeyInput')?.value || state.settings.speechifyKey || '').trim();
+        const model = (document.getElementById('speechifyModelInput')?.value || state.settings.speechifyModel || 'simba-3.5').trim();
+        if (!key) { showToast('Paste your Speechify API key first'); return; }
+        showToast('Loading Speechify voices...');
+        try {
+          const res = await fetch(`https://api.speechify.ai/v1/voices?model=${encodeURIComponent(model)}`, {
+            headers: { 'Authorization': `Bearer ${key}` }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (data.voices || data.data || []);
+          const dl = document.getElementById('speechifyVoiceDatalist');
+          if (dl && list.length) {
+            dl.innerHTML = list.slice(0, 80).map(v => {
+              const id = escapeHtml(v.id || v.voice_id || '');
+              const name = escapeHtml(v.display_name || v.name || id);
+              return `<option value="${id}">${name}</option>`;
+            }).join('');
+            showToast(`Loaded ${list.length} Speechify voices ✓`);
+          } else {
+            showToast('Connected — type any voice_id (e.g. geffen_32)');
+          }
+        } catch (err) {
+          showToast('Could not fetch voices (' + (err.message || 'check key/CORS') + ')');
+        }
+      });
+
+      let lastSpeechifyBlobUrl = null;
+      document.getElementById('btnGenerateSpeechifyVo')?.addEventListener('click', async () => {
+        const key = (state.settings.speechifyKey || document.getElementById('speechifyKeyInput')?.value || '').trim();
+        const model = (state.settings.speechifyModel || document.getElementById('speechifyModelInput')?.value || 'simba-3.5').trim();
+        const voiceId = (state.settings.speechifyVoiceId || document.getElementById('speechifyVoiceInput')?.value || 'geffen_32').trim();
+        const statusEl = document.getElementById('speechifyVoStatus');
+        const playerWrap = document.getElementById('speechifyVoPlayerWrap');
+        const audioEl = document.getElementById('speechifyVoAudio');
+        const dlEl = document.getElementById('speechifyVoDownload');
+        if (!key) {
+          statusEl.textContent = 'Add your free Speechify API key in Settings (API & Render) first.';
+          showToast('Add Speechify API key in Settings');
+          return;
+        }
+        const rawScript = (document.getElementById('renderPayloadText')?.value || '').trim();
+        const spoken = cleanScriptForTts(rawScript);
+        if (!spoken) {
+          statusEl.textContent = 'Paste or generate a script first.';
+          return;
+        }
+        const btn = document.getElementById('btnGenerateSpeechifyVo');
+        btn.disabled = true;
+        statusEl.textContent = `Generating ${spoken.length} chars with ${voiceId} (${model})...`;
+        try {
+          const res = await fetch('https://api.speechify.ai/v1/audio/speech', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${key}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              input: spoken.slice(0, 19500),
+              voice_id: voiceId,
+              audio_format: 'mp3',
+              model
+            })
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+          }
+          const json = await res.json();
+          if (!json.audio_data) throw new Error('No audio_data returned');
+          const bin = atob(json.audio_data);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blob = new Blob([bytes], { type: 'audio/mpeg' });
+          if (lastSpeechifyBlobUrl) URL.revokeObjectURL(lastSpeechifyBlobUrl);
+          lastSpeechifyBlobUrl = URL.createObjectURL(blob);
+          audioEl.src = lastSpeechifyBlobUrl;
+          const safeTitle = (document.getElementById('renderTitleInput')?.value || 'btm-voiceover').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'btm-voiceover';
+          dlEl.href = lastSpeechifyBlobUrl;
+          dlEl.download = safeTitle + '-vo.mp3';
+          playerWrap.classList.remove('hidden');
+          statusEl.textContent = `Ready ✓ (${spoken.length} chars · ${(blob.size / 1024).toFixed(0)} KB MP3). Save MP3 & attach to Email to Gemini.`;
+          showToast('Speechify MP3 ready ✓');
+        } catch (err) {
+          statusEl.textContent = 'Speechify error: ' + (err.message || 'request failed');
+          showToast('Speechify VO failed');
+        } finally {
+          btn.disabled = false;
+        }
       });
 
       renderAll();
